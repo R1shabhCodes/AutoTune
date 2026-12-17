@@ -1,110 +1,117 @@
 # AutoTune 2.0: RAG Evaluation & Hyperparameter Optimization Platform
 
-[![Live AutoTune Dashboard](https://img.shields.io/badge/Live_Dashboard-AutoTune_2.0-6366f1?style=for-the-badge&logo=render)](https://autotune-dashboard.onrender.com)
-[![Live RAG Chatbot](https://img.shields.io/badge/Live_Chatbot-RAG_Finance-FF4B4B?style=for-the-badge&logo=streamlit)](https://rag-finance-dashboard.streamlit.app/)
+[![Production Demo](https://img.shields.io/badge/Production_Demo-AutoTune_2.0-6366f1?style=for-the-badge&logo=render)](https://autotune-dashboard.onrender.com/)
+[![Staging Environment](https://img.shields.io/badge/Staging-Render-46E3B7?style=for-the-badge&logo=render)](https://autotune-2-staging.onrender.com/)
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-blue?style=for-the-badge&logo=python)](https://www.python.org/)
-[![FastAPI](https://img.shields.io/badge/FastAPI-0.110-009688?style=for-the-badge&logo=fastapi)](https://fastapi.tiangolo.com/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-Backend-009688?style=for-the-badge&logo=fastapi)](https://fastapi.tiangolo.com/)
 [![React 18](https://img.shields.io/badge/React-18-61DAFB?style=for-the-badge&logo=react)](https://react.dev/)
 
-> **AutoTune** is an evaluation and hyperparameter optimization platform for Retrieval-Augmented Generation (RAG) pipelines. It evaluates RAG systems against structured benchmarks, categorizes retrieval and generation failure modes, explores parameter search spaces using Bayesian optimization, and promotes only candidate configurations that outperform the active baseline on blind holdout sets.
+---
+
+## 1. Project Overview
+
+**AutoTune** is an evaluation, observability, and hyperparameter optimization platform for Retrieval-Augmented Generation (RAG) pipelines. It benchmarks RAG configurations against structured datasets, categorizes retrieval and generation failure modes, searches parameter spaces using Optuna and LLM diagnostics, and promotes candidate configurations only when they outperform the active baseline on evaluation gates.
+
+Production RAG systems often suffer from fragile, coupled hyperparameters chosen by trial and error:
+
+- **Chunk size & overlap mismatches:** Chunks that are too small fragment facts across boundaries; chunks that are too large dilute retrieval precision with unrelated context.
+- **Arbitrary retrieval depth (`top_k`):** Too few chunks starve generation of context; too many increase latency, token cost, and distractor noise.
+- **Numerical hallucinations:** LLMs can alter percentages, currency amounts, or figures when context is incomplete or noisy.
+- **Uncontrolled regressions:** Manual tweaks for one query frequently degrade accuracy on other queries without visibility.
+
+AutoTune replaces manual tuning with an empirical, reproducible optimization loop.
 
 ---
 
-## 1. Problem Statement
+## 2. Key Features
 
-Production RAG systems suffer from fragile, interconnected hyperparameters that are typically chosen by guesswork:
-
-- **Chunk size & overlap mismatches:** Text sliced too small splits semantic facts across boundaries; text sliced too large dilutes information density with irrelevant text.
-- **Arbitrary retrieval depth (Top-K):** Shallow top-k starves the generator of essential context; deep top-k introduces distracting context, increases hallucinations, and drives up token costs and latency.
-- **Silent numerical hallucinations:** LLMs frequently alter numbers, percentages, currency units, and financial figures when answering context-dense queries.
-- **Uncontrolled regressions:** Tweaking prompts or retrieval parameters to fix one question frequently degrades accuracy across other queries without detection.
+- **Instant Demo Mode & Progressive Console:** Loads immediately from local JSON fixtures with zero backend dependency—ideal for recruiters and portfolio visitors—while supporting seamless switching to Live Mode.
+- **Hybrid Optimization Engine:** Combines Optuna (`TPESampler` / `RandomSampler`) with LLM failure diagnostics (`AgentDiagnostician`) to propose bounded parameter candidates.
+- **Evaluation Engine 2.0:** Multi-metric evaluation harness measuring expected-term pass rate, exact match, citation coverage, numerical grounding verification, and latency percentiles (`P50` / `P95`).
+- **Universal Application Adapters:** Connects to in-process RAG pipelines (`BaseRAGAdapter`) or remote HTTP/HTTPS services (`RestRAGAdapter`) in **Optimize** or read-only **Observe** mode.
+- **Hardened Security Layer:** Fail-closed Bearer token authentication (`AUTOTUNE_ADMIN_TOKEN`), bounded sliding-window rate limiting (`429`), explicit CORS allowlisting (`ALLOWED_ORIGINS`), trusted-proxy IP extraction (`TRUSTED_PROXY_COUNT`), and SSRF protection with pinned-IP connections.
+- **Isolated Trial Namespaces & Atomic Rollback:** Evaluates candidates in SHA256-fingerprinted ChromaDB/BM25 namespaces and automatically restores the active configuration when a candidate is rejected.
+- **Low-Memory Render Free Profile:** Lazy ML imports and `AUTOTUNE_DISABLE_EMBEDDINGS=1` BM25 fallback keep startup memory well below Render Free's 512 MB limit.
 
 ---
 
-## 2. What AutoTune Does
+## 3. Demo and Production Links
 
-AutoTune replaces manual trial-and-error with a measurable, automated optimization loop:
+| Environment | URL | Branch | Notes |
+| :--- | :--- | :--- | :--- |
+| **Production Demo** | https://autotune-dashboard.onrender.com/ | `main` | Public landing page (`/`) and console (`/console`) defaulting to **Demo Mode** |
+| **Staging** | https://autotune-2-staging.onrender.com/ | `feature/backend-security-hardening` | Pre-production verification environment |
+| **GitHub Repository** | https://github.com/R1shabhCodes/AutoTune | `main` | Primary source repository (`feature/autotune-2.0` retained for rollback) |
+| **RAG Finance Chatbot** | https://rag-finance-dashboard.streamlit.app/ | — | Companion Streamlit consumer app (`apps/rag_finance`) |
 
-1. **Deterministic Evaluation:** Automatically computes expected-term containment, normalized exact match, citation coverage, and numerical grounding verification.
-2. **Diagnostic Analysis:** When benchmark queries fail, an AI diagnostician classifies errors (missing context, ungrounded figures, irrelevant generation, unanswerable violations).
-3. **Controlled Exploration:** Leverages Optuna Bayesian Tree-structured Parzen Estimators (TPE) and Random search to generate parameter proposals within valid bounds.
-4. **Isolated Experimentation:** Evaluates candidates in temporary, fingerprinted ChromaDB and BM25 index namespaces without touching production state.
-5. **Multi-Objective Scoring:** Scores candidates against a composite function balancing Accuracy (70%), Latency (20%), and Token Costs (10%).
-6. **Strict Governance:** Proposals that fail validation or score below the baseline are rejected. Valid candidates must pass blind holdout qualification before atomic promotion.
+> **Production Demo:** [https://autotune-dashboard.onrender.com/](https://autotune-dashboard.onrender.com/) opens immediately in **Demo Mode** without waiting for backend inference or cold-starting AI models.
 
+---
+
+## 4. Screenshots
+
+### Public Landing Page (`/`)
 <p align="center">
-  <img src="dashboard/assets/dashboard_preview.png" alt="AutoTune React Dashboard Preview" width="100%" />
+  <img src="dashboard/assets/homepage.png" alt="AutoTune Public Landing Page" width="100%" />
+</p>
+
+### Instant Demo Mode Overview (`/console`)
+<p align="center">
+  <img src="dashboard/assets/demo.png" alt="AutoTune Console Demo Mode Overview" width="100%" />
+</p>
+
+### Experiments & Optimization Progression
+<p align="center">
+  <img src="dashboard/assets/experiment.png" alt="AutoTune Experiments and Optimization View" width="100%" />
 </p>
 
 ---
 
-## 3. Measured Optimization Example (Finance RAG Benchmark)
+## 5. Architecture and Technology Stack
 
-The monorepo includes **RAG-Finance**, an example application indexing Indian tax circulars, GST regulations, RBI monetary policies, and Union Budget 2024 text extracts.
-
-| Hyperparameter | Baseline Configuration (Initial) | AutoTune Tuned Configuration | Measured Impact |
-| :--- | :---: | :---: | :--- |
-| **Chunk Size** | 200 characters | **500 characters** | Captures complete tables & cohesive clauses |
-| **Chunk Overlap** | 20 characters | **50 characters** | Preserves context across chunk boundaries |
-| **Top-K Retrieval** | 2 chunks | **3 chunks** | Balances context coverage against token budget |
-| **Temperature** | 0.0 | **0.0** | Maintains deterministic generation |
-| **Retrieval Strategy** | Vector (ChromaDB) | **Hybrid (Vector + BM25 RRF)** | Fuses semantic vector search with keyword matching |
-| **Benchmark Pass Rate** | **50.0%** (7/14 queries passed) | **100.0%** (14/14 queries passed)* | Resolved context fragmentation on GST slab queries |
-
-*\*Note: Measured specifically on the 14-question Finance RAG tuning benchmark set. Real-world performance varies across document corpora and query distributions; AutoTune does not guarantee universal improvements on uncalibrated datasets.*
-
----
-
-## 4. Core Features
-
-- **Hybrid Optimization Engine:** Integrates Optuna Bayesian TPE and Random search spaces with LLM diagnostic reasoning.
-- **Evaluation Engine 2.0:** Multi-metric evaluation harness supporting expected term containment, exact match, numerical grounding verification, and latency percentiles (P50/P95).
-- **Universal Application Adapters:** Connect any RAG system via the decoupled `BaseRAGAdapter` Python SDK or SSRF-validated HTTP REST endpoints.
-- **Safe Experimental Namespaces:** Uses SHA256 corpus fingerprinting and isolated ChromaDB/BM25 collection namespaces during trials.
-- **Promotions & Configuration Diffs:** Parameter-by-parameter diffs comparing active baseline vs candidate champion, guarded by blind holdout gates.
-- **Resilient Offline Architecture:** FastAPI backend and React frontend boot cleanly even when inference providers (Ollama) are offline.
-- **Low-Memory Profile:** Lazy library imports and a BM25-only fallback mode (`AUTOTUNE_DISABLE_EMBEDDINGS=1`) for memory-constrained container hosts (Render 512 MB Free tier).
-
----
-
-## 5. System Architecture
+### System Architecture
 
 ```mermaid
 flowchart TD
-    subgraph UI ["User Interfaces"]
+    subgraph UI ["Frontend (React 18 + Vite 5)"]
         LP["Landing Page (/)"]
         Console["Developer Console (/console)"]
-        StreamlitApp["Streamlit Chatbot (apps/rag_finance)"]
+        DemoStore["Demo Mode Fixtures (dashboard/src/demo/*.json)"]
+        APIClient["API Client (Memory-Only Bearer Token)"]
     end
 
     subgraph API ["FastAPI Backend (engine/main.py)"]
-        Routes["REST Endpoints (/health, /overview, /iterations, /best)"]
+        Security["Security Layer (engine/security.py)\nBearer Auth · Rate Limiter · CORS · Trusted Proxy"]
+        Routes["REST Endpoints (/health/status, /overview/summary, /run, /promotion/*)"]
         WS["WebSocket Telemetry (/ws)"]
-        SPA["Static SPA Fallback Handler"]
+        SPA["Static SPA Fallback (dashboard/dist)"]
     end
 
     subgraph CoreEngine ["AutoTune Core Engine"]
-        Hybrid["HybridOptimizationEngine (Optuna TPE)"]
-        Diag["AgentDiagnostician (Qwen 2.5 / Gemini)"]
+        Hybrid["HybridOptimizationEngine (Optuna TPE / Random)"]
+        Diag["AgentDiagnostician (Ollama / Gemini Fallback)"]
         Eval["EvaluationService 2.0 (eval_harness.py)"]
-        Promo["PromotionManager & Diffs"]
-        Registry["AdapterRegistry (In-Process & REST)"]
+        Promo["PromotionManager & Config Diffs"]
+        Registry["AdapterRegistry & SSRF-Pinned RestRAGAdapter"]
     end
 
     subgraph Storage ["Storage & Indexing"]
-        DB[("SQLite 3 (autotune.db)")]
+        DB[("SQLite 3 (engine/autotune.db)")]
         Chroma[("ChromaDB Vector Store")]
         BM25["Rank-BM25 Keyword Index"]
     end
 
-    subgraph TargetApps ["Target Applications"]
-        InternalRAG["Finance RAG Application"]
-        ExternalRAG["Remote RAG Service (REST Adapter)"]
+    subgraph TargetApps ["Target RAG Applications"]
+        InternalRAG["Finance RAG (apps/rag_finance)"]
+        ExternalRAG["Remote RAG Service (HTTP/HTTPS)"]
     end
 
-    LP --> Routes
-    Console --> Routes
+    LP --> Console
+    Console --> DemoStore
+    Console --> APIClient
+    APIClient --> Security
     Console --> WS
+    Security --> Routes
     Routes --> CoreEngine
     CoreEngine --> DB
     CoreEngine --> Chroma
@@ -112,147 +119,97 @@ flowchart TD
     CoreEngine --> Registry
     Registry --> InternalRAG
     Registry --> ExternalRAG
-    StreamlitApp -.-> InternalRAG
 ```
 
----
-
-## 6. Optimization & Evaluation Workflow
-
-```
-┌────────────────────────────────────────────────────────┐
-│ 1. Connect Target RAG Application (Adapter Protocol)   │
-└───────────────────────────┬────────────────────────────┘
-                            ▼
-┌────────────────────────────────────────────────────────┐
-│ 2. Evaluate Active Baseline Configuration              │
-│    • Expected term pass rate                           │
-│    • Numerical grounding verifier (detect hallucinated │
-│      numbers not present in retrieved context)         │
-│    • Latency (P50/P95) & token consumption             │
-└───────────────────────────┬────────────────────────────┘
-                            ▼
-┌────────────────────────────────────────────────────────┐
-│ 3. Diagnose Weaknesses & Formulate Hypotheses          │
-│    • Classify failure categories                       │
-│    • Parameter search bounds defined                   │
-└───────────────────────────┬────────────────────────────┘
-                            ▼
-┌────────────────────────────────────────────────────────┐
-│ 4. Propose & Validate Candidate Configuration          │
-│    • Optuna samples candidate (TPE / Random)           │
-│    • Cross-parameter constraint validation             │
-└───────────────────────────┬────────────────────────────┘
-                            ▼
-┌────────────────────────────────────────────────────────┐
-│ 5. Isolated Trial Evaluation in Experimental Namespace │
-│    • Rebuilds isolated Chroma/BM25 index               │
-│    • Computes Composite Score (0.7 Acc + 0.2 Lat + 0.1)|
-└───────────────────────────┬────────────────────────────┘
-                            ▼
-        ┌───────────────────┴───────────────────┐
-   Score > Baseline?                       Score <= Baseline?
-        ▼                                       ▼
-┌───────────────────────────────┐     ┌───────────────────────┐
-│ Passed: Qualify Candidate     │     │ Rejected: Revert to   │
-│ • Blind Holdout Gate Check    │     │ active baseline state │
-│ • Atomic Promotion to Active  │     └───────────────────────┘
-└───────────────────────────────┘
-```
-
----
-
-## 7. Supported Integration Adapters
-
-AutoTune decouples the optimization algorithm from the application architecture through its Universal Adapter Protocol:
-
-1. **In-Process Python SDK (`BaseRAGAdapter`):**
-   - Direct Python class inheritance for low-latency in-memory evaluation.
-   - Implements `get_manifest()`, `get_config()`, `apply_config()`, `query()`, and `health_check()`.
-2. **REST RAG Connector (`RestRAGAdapter`):**
-   - Connects to any remote RAG service running in Docker, Kubernetes, or another cloud.
-   - Built-in SSRF protection (blocks cloud metadata endpoints and loopback tampering).
-   - Configurable timeouts, HTTP retries, and Bearer token authentication.
-3. **Integration Modes:**
-   - **Optimize Mode:** Full bidirectional hyperparameter tuning (chunking, top-k, temperature, prompts).
-   - **Observe Mode:** Read-only benchmarking and evaluation monitoring without mutating remote configurations.
-
----
-
-## 8. Technology Stack
+### Technology Stack
 
 - **Backend:** Python 3.10+, FastAPI, Uvicorn, SQLite 3, Pydantic v2
-- **Optimization:** Optuna (Tree-structured Parzen Estimator, Random Search)
-- **Retrieval:** ChromaDB (Vector Search), Rank-BM25 (Sparse Keyword Search)
-- **Inference Options:** Ollama (local models: `qwen2.5:1.5b`, `llama3.2:latest`) with automatic failover to Google Gemini API
-- **Frontend Dashboard:** React 18, Vite 5, Recharts, Lucide Icons, Hallmark Console Design System
+- **Security:** `hmac.compare_digest` Bearer auth, bounded `OrderedDict` sliding-window rate limiter, strict CORS allowlisting, pinned-IP SSRF protection (`socket.create_connection` + TLS SNI verification)
+- **Optimization:** Optuna (`TPESampler`, `RandomSampler`)
+- **Retrieval:** ChromaDB (vector search) + `rank-bm25` (sparse keyword fallback)
+- **Inference:** Ollama (`qwen2.5:1.5b` optimizer, `llama3.2:latest` generator) with automatic failover to Google Gemini API (`GEMINI_API_KEY`)
+- **Frontend:** React 18 (`^18.3.1`), Vite 5 (`^5.3.1`), Recharts (`^2.12.7`), Lucide React (`^0.395.0`)
 
----
-
-## 9. Project Structure
+### Repository Structure
 
 ```text
 AutoTune/
-├── engine/                      # Core AutoTune Optimization Engine
-│   ├── main.py                  # FastAPI server, WebSocket, static SPA mount
-│   ├── agent_loop.py            # Optimization loop coordinator
-│   ├── eval_harness.py          # Legacy-compatible evaluation harness
-│   ├── config.py                # Active configuration parameters
-│   ├── config_validator.py      # Cross-parameter constraints & snapshots
-│   ├── db.py                    # SQLite migrations and trial persistence
-│   ├── models.py                # Model discovery, health checks & fallback
-│   ├── rag_pipeline.py          # Vector + BM25 hybrid indexing & retrieval
-│   ├── report.py                # Markdown experiment report generator
-│   ├── requirements.txt         # Engine Python dependencies
-│   ├── evaluation/              # Evaluation Engine 2.0
-│   │   ├── base.py              # EvalSample & report schemas
-│   │   ├── dataset_manager.py   # Dataset loader & leak detector
-│   │   ├── deterministic_metrics.py # Term pass, exact match, grounding
-│   │   ├── evaluation_service.py# Central evaluation orchestrator
-│   │   ├── evaluator_registry.py# Standard multi-metric evaluator
-│   │   ├── judge_provider.py    # Semantic judge interface
-│   │   └── performance_metrics.py# P50, P95, latency calculators
-│   ├── integrations/            # Universal RAG Adapter Layer
-│   │   ├── base_adapter.py      # Abstract BaseRAGAdapter contract
-│   │   ├── finance_adapter.py   # Internal benchmark finance adapter
-│   │   ├── rest_adapter.py      # Remote HTTP REST RAG connector
-│   │   └── adapter_registry.py  # Active adapter singleton registry
-│   └── optimizer/               # Hybrid Optimization Engine
-│       ├── agent_diagnostician.py# LLM failure analysis & hypotheses
-│       ├── hybrid_engine.py     # Optuna + LLM orchestrator
-│       ├── optuna_study.py      # Search space & TPE samplers
-│       └── promotion_manager.py # Qualification gates & parameter diffs
-├── dashboard/                   # React 18 / Vite Hallmark Console
+├── engine/                        # FastAPI backend & optimization engine
+│   ├── main.py                    # FastAPI routes, WebSocket, SPA static mount
+│   ├── security.py                # Auth, rate limiting, CORS, trusted proxy IPs
+│   ├── agent_loop.py              # Optimization loop coordinator
+│   ├── eval_harness.py            # Evaluation harness
+│   ├── config.py                  # Active configuration parameters
+│   ├── db.py                      # SQLite schema & trial persistence
+│   ├── models.py                  # Ollama / Gemini provider discovery & fallback
+│   ├── rag_pipeline.py            # Vector + BM25 hybrid retrieval
+│   ├── requirements.txt           # Backend Python dependencies
+│   ├── evaluation/                # Evaluation Engine 2.0 metrics & datasets
+│   ├── integrations/              # BaseRAGAdapter, RestRAGAdapter, validation.py
+│   └── optimizer/                 # HybridOptimizationEngine, Optuna, PromotionManager
+├── dashboard/                     # React 18 + Vite 5 frontend
 │   ├── src/
-│   │   ├── App.jsx              # Client SPA routing & progressive loading
-│   │   ├── api/client.js        # Cached & deduplicated API client
-│   │   ├── components/          # Reusable UI components & layouts
-│   │   │   ├── LandingPage.jsx  # Public SaaS-style home page
-│   │   │   ├── Navbar.jsx       # Universal navigation header
-│   │   │   ├── layout/          # Console Header & Sidebar
-│   │   │   └── monitor/         # Live experiment WebSocket monitor
-│   │   └── views/               # Overview, Applications, Evaluations, etc.
-│   ├── package.json             # Frontend dependencies
-│   └── vite.config.js           # Vite build & API proxy configuration
-├── apps/
-│   └── rag_finance/             # Example Finance RAG Consumer Application
-│       ├── streamlit_app.py     # Interactive chatbot GUI
-│       ├── config.json          # Production configuration mirror
-│       └── documents/           # Tax, GST, and budget corpus files
-├── tests/                       # Automated backend test suite (45 tests)
-└── README.md                    # Project documentation
+│   │   ├── App.jsx                # Routing (/, /console), mode switching, Settings
+│   │   ├── api/client.js          # Cached/deduplicated client & in-memory token
+│   │   ├── demo/                  # Simulated JSON fixtures for Demo Mode
+│   │   ├── components/            # LandingPage, Navbar, Header, Sidebar, LiveMonitor
+│   │   └── views/                 # Overview, Applications, Trials, Evaluations, Promotions
+│   ├── dist/                      # Production Vite build served by FastAPI
+│   ├── package.json               # Frontend dependencies & scripts
+│   └── vite.config.js             # Vite dev server & API/WS proxy config
+├── apps/rag_finance/              # Example Finance RAG app & Streamlit UI
+├── tests/                         # Automated unittest suite (68 tests)
+└── README.md
 ```
 
 ---
 
-## 10. Local Installation & Setup
+## 6. How AutoTune Works
+
+1. **Connect Target RAG Application:** Register an in-process adapter or remote REST endpoint via the Universal Adapter Protocol.
+2. **Evaluate Baseline:** Run the active configuration across the tuning dataset to measure term pass rate, numerical grounding, `P50`/`P95` latency, and token usage.
+3. **Diagnose & Propose:** `AgentDiagnostician` categorizes failures while Optuna samples valid parameter candidates within manifest bounds.
+4. **Isolated Trial Evaluation:** Each candidate is evaluated in a separate fingerprinted ChromaDB/BM25 namespace and scored with a composite objective (`Accuracy`, `Latency`, `Tokens`).
+5. **Accept / Reject & Blind Holdout Gate:** Candidates that fail validation or do not beat the baseline are rejected and reverted; qualifying candidates are checked against a blind holdout set before explicit promotion.
+
+### Measured Example (Finance RAG 14-Question Tuning Set)
+
+The repository includes **RAG-Finance** (`apps/rag_finance`), indexing Indian tax circulars, GST rules, RBI policy excerpts, and Union Budget 2024 documents.
+
+| Hyperparameter | Baseline Configuration | Tuned Configuration | Observed Effect |
+| :--- | :---: | :---: | :--- |
+| **Chunk Size** | 200 characters | **500 characters** | Preserved complete clauses & GST tables |
+| **Chunk Overlap** | 20 characters | **50 characters** | Reduced fact splitting across boundaries |
+| **Top-K Retrieval** | 2 chunks | **3 chunks** | Improved recall within token budget |
+| **Temperature** | 0.0 | **0.0** | Deterministic response generation |
+| **Retrieval Strategy** | Vector (ChromaDB) | **Hybrid (Vector + BM25)** | Combined semantic & keyword matching |
+| **Benchmark Pass Rate** | **50.0%** (7/14) | **100.0%** (14/14)* | Measured on the 14-question Finance RAG tuning set |
+
+*\*Result applies strictly to the 14-question Finance RAG tuning dataset under local benchmark conditions. AutoTune does not guarantee universal improvements across arbitrary datasets.*
+
+---
+
+## 7. Demo Mode vs Live Mode
+
+| Capability | Demo Mode (Default) | Live Mode |
+| :--- | :--- | :--- |
+| **Intended Audience** | Recruiters, interviewers, offline previews | Developers & operators running a live FastAPI backend |
+| **Data Source** | Local JSON fixtures (`dashboard/src/demo/*.json`) | Live FastAPI REST endpoints + `/ws` WebSocket |
+| **Backend Dependency** | None — loads instantly with zero API calls | Connects to same-origin FastAPI or `VITE_API_BASE_URL` |
+| **Mutations (`/run`, `/promotion/*`, `/integrations/connect`)** | Blocked client-side with clear simulated labels | Allowed when authenticated with `AUTOTUNE_ADMIN_TOKEN` |
+| **Authentication** | Not required | Session-only Bearer token entered in **System Settings** (kept strictly in JS memory) |
+
+---
+
+## 8. Installation and Local Setup
 
 ### Prerequisites
-- Python 3.10 or higher
-- Node.js 18+ and npm (for dashboard development)
-- Optional: [Ollama](https://ollama.ai/) for local offline LLM inference
+- Python 3.10+
+- Node.js 18+ and npm (optional, if modifying frontend source)
+- Optional: [Ollama](https://ollama.ai/) for local LLM inference
 
-### Step 1: Clone Repository & Create Virtual Environment
+### Setup Steps
+
 ```powershell
 git clone https://github.com/R1shabhCodes/AutoTune.git
 cd AutoTune
@@ -261,171 +218,153 @@ cd AutoTune
 python -m venv .venv
 .venv\Scripts\activate      # Windows
 # source .venv/bin/activate  # macOS / Linux
-```
 
-### Step 2: Install Python Dependencies
-```powershell
+# Install backend dependencies
 pip install -r engine/requirements.txt
 ```
 
-### Step 3: Configure Environment (Optional)
-Create an `.env` file in the root or `engine/` directory:
-```env
-# Optional: Use Google Gemini API if local Ollama is not running
-GEMINI_API_KEY=your_gemini_api_key_here
-
-# Optional: Custom Ollama endpoint (defaults to http://localhost:11434)
-OLLAMA_URL=http://localhost:11434
-
-# Optional: Low-RAM mode (disables local PyTorch embedding model)
-# Recommended for Render Free 512 MB instances
-AUTOTUNE_DISABLE_EMBEDDINGS=0
-```
-
-### Step 4: Set Up Local Inference Models (If using Ollama)
-Ensure the Ollama daemon is running and pull the default models:
+If using local Ollama inference:
 ```bash
 ollama pull qwen2.5:1.5b
 ollama pull llama3.2:latest
 ```
-*(Note: If Ollama is not installed or offline, AutoTune will still boot and operate cleanly; if `GEMINI_API_KEY` is present, it will automatically route proposals to Gemini Flash.)*
 
 ---
 
-## 11. Running the Platform
+## 9. Environment Variables
 
-### Running the Backend Engine
-From the repository root:
+Configure environment variables in a local `.env` file (never commit `.env`) or in your Render service dashboard:
+
+| Variable | Default | Required in Production | Description |
+| :--- | :---: | :---: | :--- |
+| `AUTOTUNE_ADMIN_TOKEN` | *None* | **Yes** | Secret Bearer token required for administrative endpoints (`/run`, `/promotion/*`, `/integrations/connect`, `/holdout_score`). Fail-closed when unset. |
+| `ALLOWED_ORIGINS` | Local dev origins / `[]` hosted | **Yes** | Comma-separated explicit CORS origins (e.g. `https://autotune-dashboard.onrender.com`). Wildcards (`*`) are rejected in hosted environments. |
+| `TRUSTED_PROXY_COUNT` | `0` local / `1` hosted | **Recommended (`2` on Render)** | Number of trailing trusted reverse-proxy hops in `X-Forwarded-For`. Render routes traffic through Cloudflare + Render's LB, so `2` is recommended on Render. |
+| `AUTOTUNE_DISABLE_EMBEDDINGS` | `0` | **Recommended (`1` on Render Free)** | Set to `1` to disable `SentenceTransformer`/PyTorch embeddings and use `rank-bm25` keyword retrieval (~70–110 MB total RAM). |
+| `PORT` | `8000` | Auto-set by Render | FastAPI HTTP listen port. |
+| `OLLAMA_URL` | `http://localhost:11434` | No | Base URL for Ollama inference (note: Render cannot reach a local developer's `localhost`). |
+| `GEMINI_API_KEY` | *None* | Optional | Google Gemini API key for cloud LLM fallback when Ollama is unavailable. |
+| `OPTIMIZER_MODEL` | `qwen2.5:1.5b` | No | Model identifier for `AgentDiagnostician`. |
+| `GENERATOR_MODEL` | `llama3.2:latest` | No | Model identifier for RAG answer generation. |
+| `EMBEDDING_MODEL` | `all-MiniLM-L6-v2` | No | Sentence-transformer model name when embeddings are enabled. |
+
+---
+
+## 10. Running Backend and Frontend
+
+### Run FastAPI Backend (serves API + built `dashboard/dist`)
 ```powershell
 .venv\Scripts\uvicorn engine.main:app --host 0.0.0.0 --port 8000
 ```
-- Public Landing Page: [http://localhost:8000/](http://localhost:8000/)
-- Developer Console: [http://localhost:8000/console](http://localhost:8000/console)
-- Interactive API Docs (Swagger): [http://localhost:8000/docs](http://localhost:8000/docs)
+- Public Landing Page: `http://localhost:8000/`
+- Developer Console: `http://localhost:8000/console`
+- Swagger API Docs: `http://localhost:8000/docs`
 
-### Running the Frontend in Development Mode (Optional)
-If modifying React dashboard code with Vite Hot Module Replacement:
+### Run Frontend Dev Server (optional HMR development)
 ```powershell
 cd dashboard
 npm install
 npm run dev
 ```
-Open [http://localhost:5173/](http://localhost:5173/) (proxies API and WebSocket requests to `http://localhost:8000`).
+Opens `http://localhost:5173/` and proxies API and `/ws` calls to `http://localhost:8000` via [dashboard/vite.config.js](dashboard/vite.config.js).
 
-### Running the Finance Chatbot Demo (Streamlit)
-In a separate terminal:
+### Run Finance RAG Chatbot (optional Streamlit app)
 ```powershell
 .venv\Scripts\streamlit run apps/rag_finance/streamlit_app.py
 ```
-Open the Streamlit URL to test user queries against the currently active configuration.
 
 ---
 
-## 12. Environment Variables
+## 11. API and Security Overview
 
-| Variable | Default Value | Description |
-| :--- | :---: | :--- |
-| `PORT` | `8000` | Port for the FastAPI server (injected automatically by Render). |
-| `OLLAMA_URL` | `http://localhost:11434` | Base URL for the local Ollama inference daemon. |
-| `OPTIMIZER_MODEL` | `qwen2.5:1.5b` | Model used by `AgentDiagnostician` to analyze failure distributions. |
-| `GENERATOR_MODEL` | `llama3.2:latest` | Model used by target RAG pipeline to generate answers. |
-| `GEMINI_API_KEY` | *None* | Google Gemini API key. When present, enables cloud inference fallback. |
-| `AUTOTUNE_DISABLE_EMBEDDINGS` | `0` | When set to `1`, disables `SentenceTransformer` and runs pure BM25 search to preserve RAM. |
-| `EMBEDDING_MODEL` | `all-MiniLM-L6-v2` | Sentence-transformer model name for local vector embeddings. |
+| Method | Endpoint | Auth | Rate Limit | Purpose |
+| :--- | :--- | :---: | :---: | :--- |
+| `GET` | `/` , `/console` | Public | — | Serves Landing Page and Console SPA |
+| `GET` | `/health/status` | Public | — | Backend health, `auth_required`, `admin_configured`, sanitized inference telemetry |
+| `GET` | `/overview/summary` | Public | — | Aggregate trial statistics from SQLite |
+| `GET` | `/experiments`, `/iterations`, `/best`, `/trials/{id}/evaluations` | Public | — | Read-only experiment and trial telemetry |
+| `GET` | `/integrations/adapters`, `/integrations/adapters/{id}` | Public | — | Read-only adapter manifests and status |
+| `GET` | `/report/{run_id}` | Public | — | Download Markdown optimization report |
+| `WS` | `/ws` | Public | — | Live optimization status & iteration stream |
+| `POST` | `/run` | **Bearer** | 5 / 60s | Launch optimization study in background |
+| `POST` | `/promotion/evaluate` | **Bearer** | 10 / 60s | Evaluate candidate against holdout gate |
+| `POST` | `/promotion/promote` | **Bearer** | 20 / 60s | Explicitly promote candidate configuration |
+| `POST` | `/integrations/connect` | **Bearer** | 20 / 60s | Register external REST RAG endpoint |
+| `GET` | `/holdout_score` | **Bearer** | 10 / 60s | Run on-demand blind holdout evaluation |
 
----
-
-## 13. REST & WebSocket API Documentation
-
-All endpoints return JSON and are verified against `tests/test_api_compatibility.py`:
-
-| Method | Endpoint | Description |
-| :--- | :--- | :--- |
-| `GET` | `/health/status` | Real-time health telemetry for backend, Ollama daemon, and models. |
-| `GET` | `/overview/summary` | Aggregate trial counts, acceptance rate, and recent activity from SQLite. |
-| `GET` | `/experiments` | List of all optimization experiment studies and aggregated scores. |
-| `GET` | `/iterations` | List of historical trial records (supports `?experiment_id=...`). |
-| `GET` | `/best` | Current champion configuration and baseline delta metrics. |
-| `GET` | `/trials/{trial_id}/evaluations` | Per-question granular evaluation telemetry for a specific trial. |
-| `GET` | `/integrations/adapters` | List of registered application adapters and capabilities. |
-| `GET` | `/integrations/adapters/{id}` | Manifest, parameter schemas, and live health for a specific adapter. |
-| `POST` | `/integrations/connect` | Register a remote RAG REST endpoint (SSRF-protected). |
-| `POST` | `/promotion/evaluate` | Run multi-stage qualification gate check on a candidate configuration. |
-| `POST` | `/promotion/promote` | Promote a candidate configuration to production active state. |
-| `POST` | `/run` | Kick off an optimization loop in the background. |
-| `GET` | `/holdout_score` | On-demand evaluation against blind holdout dataset. |
-| `GET` | `/report/{run_id}` | Download a formatted Markdown experiment report. |
-| `WS` | `/ws` | Real-time WebSocket streaming iteration telemetry & status. |
-| `GET` | `/` | Serves public AutoTune Home landing page. |
-| `GET` | `/console` | Serves developer console shell (SPA routing). |
+### Key Security Protections
+- **Fail-Closed Auth:** Unset, missing, malformed, or invalid `Authorization: Bearer` tokens return `401` on all administrative endpoints.
+- **Frontend Token Hygiene:** In Live Mode, the admin token is entered in **System Settings**, stored strictly in JavaScript memory (`_adminToken`), cleared on HTTP `401` or when switching back to Demo Mode, and never written to `localStorage`, `sessionStorage`, or URLs.
+- **SSRF Protection:** `RestRAGAdapter` disables `localhost`/private IP ranges by default in hosted environments, blocks cloud metadata endpoints (`169.254.169.254`, `metadata.google.internal`), resolves DNS and **pins the validated IP at `socket.create_connection` time** (closing DNS rebinding TOCTOU while preserving TLS SNI/certificate verification), and revalidates redirect hops.
+- **SPA Path Containment:** Static file serving resolves canonical paths via `os.path.realpath` to prevent directory traversal and symlink escapes.
 
 ---
 
-## 14. Testing & Verification
+## 12. Deployment Guide
 
-The repository contains an automated test suite across all architectural layers:
+### Render Configuration (Native Python 3)
+- **Runtime:** `Python 3`
+- **Root Directory:** *(blank)*
+- **Build Command:** `pip install -r engine/requirements.txt`
+- **Start Command:** `uvicorn engine.main:app --host 0.0.0.0 --port $PORT`
+- **Production Branch:** `main` → `https://autotune-dashboard.onrender.com/`
+- **Staging Branch:** `feature/backend-security-hardening` → `https://autotune-2-staging.onrender.com/`
+
+### Operational & Reliability Notes
+- **Render Free Cold Starts:** Free-tier web services spin down after inactivity; initial wake-up requests can take 30–50 seconds. Demo Mode renders immediately on the client during backend cold starts.
+- **512 MB Memory Ceiling:** Set `AUTOTUNE_DISABLE_EMBEDDINGS=1` on Render Free to avoid loading PyTorch/`SentenceTransformer` weights and keep RSS memory well under 512 MB.
+- **Ephemeral Disk on Render Free:** Render Free does **not** provide persistent disk storage across container restarts/redeploys—new SQLite trial writes on ephemeral storage reset on container recreation unless a Render Persistent Disk is attached.
+- **Monitoring:** Check deployment build logs, runtime logs, and restart events directly in the Render Dashboard **Events** and **Logs** tabs, and verify `/health/status` returns `200` with `auth_required: true` and `admin_configured: true`.
+
+---
+
+## 13. Testing
+
+Run the full backend test suite (68 tests across API compatibility, models/fallback, evaluation engine, adapters, optimization, and security):
 
 ```powershell
-# Run full backend test suite (45 tests)
-.venv\Scripts\python.exe -m unittest discover -s tests -v
+.\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
 
-### Test Coverage Highlights:
-- `tests/test_api_compatibility.py`: Verifies all REST endpoints and SPA fallback routing for `/` and `/console`.
-- `tests/test_models.py`: Validates model discovery, offline Ollama handling, Gemini failover, and `AUTOTUNE_DISABLE_EMBEDDINGS` fallback.
-- `tests/test_phase1_engine.py`: Baseline isolation, immutable snapshot recovery, and decision rules.
-- `tests/test_phase2_evaluation.py`: Deterministic term pass rate, exact match, numerical grounding verifier, and percentiles.
-- `tests/test_phase3_integrations.py`: BaseRAGAdapter conformance, SSRF prevention, and REST adapter error recovery.
-- `tests/test_phase4_optimizer.py`: Optuna search space dynamic mapping, reproducible seeds, and promotion qualification.
+Build and verify the frontend production bundle (`dashboard/dist`):
 
-### Building Frontend Assets:
 ```powershell
 npm run build --prefix dashboard
 ```
-Compiles production assets into `dashboard/dist` with zero errors.
 
 ---
 
-## 15. Deployment on Render (Native Python 3)
+## 14. Troubleshooting
 
-AutoTune is configured to deploy directly as a native Python 3 Web Service on Render:
-
-- **Runtime:** `Python 3`
-- **Root Directory:** *(leave blank)*
-- **Build Command:**
-  ```bash
-  pip install -r engine/requirements.txt
-  ```
-- **Start Command:**
-  ```bash
-  uvicorn engine.main:app --host 0.0.0.0 --port $PORT
-  ```
-
-### Critical Render Free Tier Notes (512 MB RAM):
-1. **Memory Budget:** Render Free instances enforce a hard 512 MB memory ceiling. AutoTune uses lazy loading so startup memory consumes only **~20 MB**.
-2. **Inference Access:** Render containers cannot reach a developer's local `http://localhost:11434` Ollama daemon. To run live LLM proposals in production, add `GEMINI_API_KEY` to the Render Environment Variables or configure an externally reachable `OLLAMA_URL`.
-3. **Low-Memory Setting:** On 512 MB instances, set `AUTOTUNE_DISABLE_EMBEDDINGS=1`. This enables pure BM25 search, allowing the platform to run comfortably within 70–110 MB RAM without risk of OOM container restarts.
+- **Backend returns `401 Unauthorized` on Run/Promote/Connect:** Set `AUTOTUNE_ADMIN_TOKEN` in Render (or local `.env`), switch to **Live Mode**, and enter the matching token in **System Settings**.
+- **CORS preflight `400 Disallowed CORS origin`:** Ensure the exact frontend origin (e.g. `https://autotune-dashboard.onrender.com`) is listed in `ALLOWED_ORIGINS` without trailing slashes or wildcards.
+- **Unexpected `429 Rate limit exceeded` behind Render:** Verify `TRUSTED_PROXY_COUNT=2` is set on Render so rate limiting keys by the original visitor IP rather than Cloudflare's shared edge IP.
+- **Ollama shows `Unreachable` in `/health/status`:** Expected on Render if no external `OLLAMA_URL` is configured; configure `GEMINI_API_KEY` for cloud LLM proposals or run Ollama locally.
+- **Slow first Live Mode response on Render:** Render Free instances cold-start after inactivity; Demo Mode remains immediately usable while the backend wakes.
 
 ---
 
-## 16. Known Limitations & Scope
+## 15. Rollback Strategy
 
-- **Inference Requirements:** Automatic proposal generation requires a reachable LLM inference provider (Ollama or Gemini API).
-- **Single-Node SQLite:** Designed for controlled benchmark trials and continuous evaluation runs. It is not an enterprise distributed database.
-- **Empirical Rejection:** AutoTune rejects candidate configurations that do not outperform the baseline composite score. It is an optimizer, not an LLM fine-tuner.
-- **Ephemeral Container Storage:** Render Free instances reset local disk storage on container sleep/restart. Historical benchmark runs are preserved in version control or attached volumes.
-
----
-
-## 17. Future Improvements
-
-- Distributed vector database connectors (Pinecone, Qdrant, Weaviate).
-- Automated dataset synthetic query generation using agentic self-instruct.
-- Multi-objective Pareto frontier visualization in the React dashboard.
-- Native integration hooks for LangSmith and OpenTelemetry traces.
+If a production deployment on `main` introduces a regression:
+1. In the Render Dashboard for the production service, point the deploy branch back to the preserved rollback branch **`feature/autotune-2.0`** (commit `9a58e5e`) or trigger a rollback deploy to the previous known-good Render build.
+2. Locally, inspect or revert without touching historical backups (`backup/live-main-ec7e411`, `backup/live-render-e6d3068` are preserved in Git).
 
 ---
 
-## 18. License
+## 16. Roadmap
 
-This project is licensed under the MIT License — see the repository files for details.
+- Prefer `True-Client-IP` / `CF-Connecting-IP` when running behind verified Cloudflare + Render proxy hops.
+- External Redis-backed rate limiter for multi-worker deployments.
+- Managed PostgreSQL backend option for durable multi-instance trial storage.
+- Additional vector store adapters (Pinecone, Qdrant, Weaviate) and OpenTelemetry tracing hooks.
+
+---
+
+## 17. Contributing
+
+1. Fork the repository and create a feature branch from `main`.
+2. Run `.\.venv\Scripts\python.exe -m unittest discover -s tests -v` and `npm run build --prefix dashboard` before opening a pull request.
+3. Never commit `.env` files, `AUTOTUNE_ADMIN_TOKEN` values, or runtime SQLite database edits (`engine/autotune.db`).
+
+Licensed under the MIT License.
