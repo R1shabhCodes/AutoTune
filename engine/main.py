@@ -18,13 +18,14 @@ import sqlite3
 import asyncio
 import datetime
 from typing import Optional, List, Dict, Any
-from fastapi import FastAPI, WebSocket, WebSocketDisconnect, BackgroundTasks, Query, HTTPException
+from fastapi import FastAPI, WebSocket, WebSocketDisconnect, BackgroundTasks, Query, HTTPException, Depends
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 import config
 import db
 import models
+from engine import security
 
 # NOTE: agent_loop is NOT imported at module level to avoid eagerly pulling in
 # rag_pipeline → rank_bm25 → numpy and the full evaluation package at startup.
@@ -35,13 +36,14 @@ db.apply_migrations()
 
 app = FastAPI(title="AutoTune RAG Optimizer", description="Universal RAG Evaluation, Observability and Optimization Platform")
 
-# Enable CORS for React local development (typically on port 5173)
+# Explicit CORS allowlist (never enables wildcard '*' or credentials in production)
+cors_origins = security.get_cors_origins_safe()
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_origins=cors_origins,
+    allow_credentials=False,
+    allow_methods=["GET", "POST", "OPTIONS"],
+    allow_headers=["Authorization", "Content-Type", "Accept"],
 )
 
 # Global run state
@@ -163,7 +165,9 @@ def get_system_health_endpoint():
     return {
         "status": overall_status,
         "backend": "online",
-        "inference_url": models.get_ollama_base_url(),
+        "auth_required": True,
+        "admin_configured": bool(security.get_admin_token()),
+        "inference_url": security.sanitize_url_for_display(models.get_ollama_base_url()),
         "ollama_available": prov["ollama_available"],
         "optimizer": {
             "model": prov["optimizer_model"],
@@ -253,7 +257,13 @@ def get_overview_summary_endpoint():
     finally:
         conn.close()
 
-@app.post("/promotion/evaluate")
+@app.post(
+    "/promotion/evaluate",
+    dependencies=[
+        Depends(security.require_admin_auth),
+        Depends(security.rate_limit("promotion_evaluate", max_requests=10, window_seconds=60)),
+    ],
+)
 def evaluate_promotion_endpoint(payload: Dict[str, Any]):
     """Evaluates candidate configuration eligibility for promotion against blind holdout."""
     from engine.optimizer.promotion_manager import PromotionManager
@@ -274,7 +284,13 @@ def evaluate_promotion_endpoint(payload: Dict[str, Any]):
     )
     return results
 
-@app.post("/promotion/promote")
+@app.post(
+    "/promotion/promote",
+    dependencies=[
+        Depends(security.require_admin_auth),
+        Depends(security.rate_limit("promotion_promote", max_requests=20, window_seconds=60)),
+    ],
+)
 def promote_configuration_endpoint(payload: Dict[str, Any]):
     """Explicit promotion: activates candidate configuration and updates production state."""
     from engine.integrations import get_adapter_registry
@@ -291,7 +307,13 @@ def promote_configuration_endpoint(payload: Dict[str, Any]):
         "message": apply_res.message
     }
 
-@app.post("/run")
+@app.post(
+    "/run",
+    dependencies=[
+        Depends(security.require_admin_auth),
+        Depends(security.rate_limit("run", max_requests=5, window_seconds=60)),
+    ],
+)
 async def run_optimization_endpoint(payload: RunPayload, background_tasks: BackgroundTasks):
     """Kicks off the optimization loop as a background task."""
     global is_running
@@ -449,7 +471,13 @@ def get_adapter_detail_endpoint(adapter_id: str):
         "health_message": health_message,
     }
 
-@app.post("/integrations/connect")
+@app.post(
+    "/integrations/connect",
+    dependencies=[
+        Depends(security.require_admin_auth),
+        Depends(security.rate_limit("integrations_connect", max_requests=20, window_seconds=60)),
+    ],
+)
 def connect_adapter_endpoint(payload: Dict[str, Any]):
     """Connects and registers a remote RAG REST endpoint."""
     from engine.integrations import get_adapter_registry
@@ -539,7 +567,13 @@ def get_best_config_endpoint(experiment_id: Optional[str] = Query(None)):
         "baseline_config": active_cfg
     }
 
-@app.get("/holdout_score")
+@app.get(
+    "/holdout_score",
+    dependencies=[
+        Depends(security.require_admin_auth),
+        Depends(security.rate_limit("holdout_score", max_requests=10, window_seconds=60)),
+    ],
+)
 def get_holdout_score_endpoint():
     """Runs the current best configuration against the holdout evaluation set and returns the score."""
     import importlib
@@ -579,10 +613,12 @@ if os.path.exists(dist_path):
 
     @app.get("/{full_path:path}", include_in_schema=False)
     async def serve_spa_frontend(full_path: str):
-        # 1. If requesting a specific file that exists in dist (e.g., favicon, icons), serve directly
-        target_file = os.path.join(dist_path, full_path)
-        if full_path and os.path.isfile(target_file):
-            return FileResponse(target_file)
+        # 1. If requesting a specific file safely inside dist (e.g., favicon, icons), serve directly
+        if full_path:
+            dist_real = os.path.realpath(dist_path)
+            target_real = os.path.realpath(os.path.join(dist_path, full_path))
+            if (target_real == dist_real or target_real.startswith(dist_real + os.sep)) and os.path.isfile(target_real):
+                return FileResponse(target_real)
 
         # 2. Otherwise serve index.html for client-side SPA routing (/ and /console)
         index_file = os.path.join(dist_path, "index.html")

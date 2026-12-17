@@ -23,6 +23,20 @@ const CONFIGURED_WS_URL = normalizeBaseUrl(import.meta.env.VITE_WS_URL);
 // Track active client mode ('demo' | 'live'). Default is 'demo'.
 let currentMode = 'demo';
 
+// In-memory-only Bearer token for Live Mode admin actions (never persisted to storage or URLs)
+let _adminToken = '';
+const _authInvalidatedListeners = new Set();
+
+function notifyAuthInvalidated() {
+  for (const listener of _authInvalidatedListeners) {
+    try {
+      listener();
+    } catch (_) {
+      // Ignore listener errors
+    }
+  }
+}
+
 // In-memory cache for Live Mode read-only telemetry
 const cacheStore = new Map();
 // In-flight promise tracker for request deduplication
@@ -34,6 +48,9 @@ function buildHttpUrl(endpoint) {
 }
 
 function classifyBackendState(status, isTimeout, isNetwork) {
+  if (status === 401 || status === 403) {
+    return 'auth_required';
+  }
   if (isTimeout || status === 502 || status === 503 || status === 504) {
     return 'sleeping';
   }
@@ -56,6 +73,7 @@ async function request(endpoint, options = {}) {
     cacheTTL = 30000,
     forceRefresh = false,
     mode: _appMode = null,
+    requiresAuth = false,
     signal = null,
     headers = {},
     ...fetchOptions
@@ -97,13 +115,18 @@ async function request(endpoint, options = {}) {
 
   const executeFetch = async () => {
     try {
+      const requestHeaders = {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+        ...headers
+      };
+      if (requiresAuth && currentMode === 'live' && _adminToken && !requestHeaders.Authorization && !requestHeaders.authorization) {
+        requestHeaders.Authorization = `Bearer ${_adminToken}`;
+      }
+
       const res = await fetch(fullUrl, {
         ...fetchOptions,
-        headers: {
-          'Content-Type': 'application/json',
-          'Accept': 'application/json',
-          ...headers
-        },
+        headers: requestHeaders,
         signal: controller.signal
       });
 
@@ -117,6 +140,15 @@ async function request(endpoint, options = {}) {
           else if (errJson.message) errorDetail = errJson.message;
         } catch (_) {
           // Fallback to HTTP text
+        }
+        if (res.status === 401 && requiresAuth) {
+          if (_adminToken) {
+            _adminToken = '';
+            notifyAuthInvalidated();
+            errorDetail = `${errorDetail} Invalid or expired Admin Bearer token was cleared; please re-enter a valid token in System Settings.`;
+          } else {
+            errorDetail = `${errorDetail} Set an Admin Bearer token in System Settings to run Live Mode administrative actions.`;
+          }
         }
         throw createApiError(errorDetail, {
           status: res.status,
@@ -190,6 +222,20 @@ export const api = {
   },
   getMode: () => currentMode,
 
+  // Session-only admin Bearer token management (strictly in-memory, Live Mode only)
+  setAdminToken: (token) => {
+    _adminToken = typeof token === 'string' ? token.trim() : '';
+  },
+  hasAdminToken: () => Boolean(_adminToken),
+  clearAdminToken: () => {
+    _adminToken = '';
+  },
+  onAuthInvalidated: (listener) => {
+    if (typeof listener !== 'function') return () => {};
+    _authInvalidatedListeners.add(listener);
+    return () => _authInvalidatedListeners.delete(listener);
+  },
+
   getConnectionInfo: () => ({
     apiBaseUrl: API_BASE_URL || '(same-origin)',
     wsUrl: api.getWebSocketUrl(),
@@ -236,7 +282,7 @@ export const api = {
   // 5. Holdout Evaluation Score (Live Mode on-demand only)
   getHoldoutScore: (opts = {}) => {
     assertLiveMode('Blind holdout re-evaluation');
-    return request('/holdout_score', { timeout: 30000, ...opts });
+    return request('/holdout_score', { timeout: 30000, requiresAuth: true, ...opts });
   },
 
   // 6. Registered Applications & Adapters
@@ -259,6 +305,7 @@ export const api = {
     return request('/integrations/connect', {
       method: 'POST',
       body: JSON.stringify(payload),
+      requiresAuth: true,
       ...opts
     });
   },
@@ -269,6 +316,7 @@ export const api = {
     return request('/run', {
       method: 'POST',
       body: JSON.stringify(payload),
+      requiresAuth: true,
       ...opts
     });
   },
@@ -288,6 +336,7 @@ export const api = {
       method: 'POST',
       body: JSON.stringify(payload),
       timeout: 30000,
+      requiresAuth: true,
       ...opts
     });
   },
@@ -298,6 +347,7 @@ export const api = {
     return request('/promotion/promote', {
       method: 'POST',
       body: JSON.stringify(payload),
+      requiresAuth: true,
       ...opts
     });
   },

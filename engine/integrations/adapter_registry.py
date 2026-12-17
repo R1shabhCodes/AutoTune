@@ -44,10 +44,16 @@ class AdapterRegistry:
         base_url: str,
         api_key: Optional[str] = None,
         timeout: float = 10.0,
-        set_active: bool = True
+        set_active: bool = True,
+        allow_localhost: Optional[bool] = None
     ) -> RestRAGAdapter:
         """Helper to instantiate and register a remote REST adapter."""
-        adapter = RestRAGAdapter(base_url=base_url, api_key=api_key, timeout=timeout)
+        adapter = RestRAGAdapter(
+            base_url=base_url,
+            api_key=api_key,
+            timeout=timeout,
+            allow_localhost=allow_localhost,
+        )
         self.register_adapter(adapter_id, adapter)
         if set_active:
             self.set_active_adapter(adapter_id)

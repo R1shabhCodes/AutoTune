@@ -111,6 +111,17 @@ export default function App() {
   const [runCount, setRunCount] = useState(15);
   const [isWizardOpen, setIsWizardOpen] = useState(false);
 
+  // Live Mode In-Memory Admin Token State (never persisted to storage)
+  const [adminTokenInput, setAdminTokenInput] = useState('');
+  const [hasAdminToken, setHasAdminToken] = useState(() => api.hasAdminToken());
+
+  useEffect(() => {
+    return api.onAuthInvalidated(() => {
+      setHasAdminToken(false);
+      setAdminTokenInput('');
+    });
+  }, []);
+
   const wsRef = useRef(null);
   const reconnectTimeoutRef = useRef(null);
   const pingIntervalRef = useRef(null);
@@ -140,6 +151,9 @@ export default function App() {
       liveFetchControllerRef.current = null;
     }
     disconnectWebSocket();
+    api.clearAdminToken();
+    setHasAdminToken(false);
+    setAdminTokenInput('');
     api.setMode('demo');
     const demoBest = demoFixtures.getBestConfig();
     setDataMode('demo');
@@ -761,13 +775,85 @@ export default function App() {
                         />
                       </div>
                     </div>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: 'var(--space-2xs) 0' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: 'var(--space-2xs) 0', borderBottom: 'var(--rule-hair) solid var(--color-rule)' }}>
                       <span style={{ color: 'var(--color-muted)', fontSize: 'var(--text-xs)' }}>Backend service:</span>
                       <StatusBadge
                         status={isDemo ? 'idle' : (health?.status === 'healthy' ? 'healthy' : (health?.status === 'degraded' ? 'degraded' : 'unhealthy'))}
                         label={isDemo ? 'Disconnected (Demo Mode)' : (health?.status || backendStatus || 'Unknown')}
                       />
                     </div>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: 'var(--space-2xs) 0', borderBottom: isDemo ? 'none' : 'var(--rule-hair) solid var(--color-rule)' }}>
+                      <span style={{ color: 'var(--color-muted)', fontSize: 'var(--text-xs)' }}>Admin API authorization:</span>
+                      <StatusBadge
+                        status={isDemo ? 'idle' : (health?.admin_configured ? 'healthy' : 'degraded')}
+                        label={
+                          isDemo
+                            ? 'Not Used (Demo Mode)'
+                            : health?.admin_configured
+                              ? 'Bearer Token Enforced'
+                              : (health?.auth_required ? 'Auth Required (Token Unset on Server)' : 'Auth Bypassed (Local Dev)')
+                        }
+                      />
+                    </div>
+                    {!isDemo && (
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-xs)', paddingTop: 'var(--space-xs)' }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 'var(--space-sm)', flexWrap: 'wrap' }}>
+                          <span style={{ color: 'var(--color-muted)', fontSize: 'var(--text-xs)' }}>Live session Bearer token:</span>
+                          <StatusBadge
+                            status={hasAdminToken ? 'healthy' : 'idle'}
+                            label={hasAdminToken ? 'Loaded in memory' : 'Not set (read-only)'}
+                          />
+                        </div>
+                        <form
+                          onSubmit={(e) => {
+                            e.preventDefault();
+                            api.setAdminToken(adminTokenInput);
+                            setHasAdminToken(api.hasAdminToken());
+                            setAdminTokenInput('');
+                          }}
+                          style={{ display: 'flex', gap: 'var(--space-xs)', flexWrap: 'wrap', alignItems: 'center' }}
+                        >
+                          <input
+                            type="password"
+                            autoComplete="new-password"
+                            value={adminTokenInput}
+                            onChange={(e) => setAdminTokenInput(e.target.value)}
+                            placeholder="Paste AUTOTUNE_ADMIN_TOKEN for this session"
+                            aria-label="Live Mode Admin Bearer Token"
+                            style={{
+                              flex: '1 1 240px',
+                              padding: '6px 10px',
+                              fontSize: 'var(--text-xs)',
+                              fontFamily: 'var(--font-outlier)',
+                              background: 'var(--color-surface)',
+                              color: 'var(--color-ink)',
+                              border: 'var(--rule-hair) solid var(--color-rule)',
+                              borderRadius: 'var(--radius-sm)'
+                            }}
+                          />
+                          <button type="submit" className="btn-primary" style={{ padding: '6px 12px', fontSize: 'var(--text-xs)' }}>
+                            Set Token
+                          </button>
+                          {hasAdminToken && (
+                            <button
+                              type="button"
+                              className="btn-secondary"
+                              style={{ padding: '6px 12px', fontSize: 'var(--text-xs)' }}
+                              onClick={() => {
+                                api.clearAdminToken();
+                                setHasAdminToken(false);
+                                setAdminTokenInput('');
+                              }}
+                            >
+                              Clear
+                            </button>
+                          )}
+                        </form>
+                        <p style={{ margin: 0, fontSize: 'var(--text-2xs)', color: 'var(--color-muted)' }}>
+                          Kept strictly in JavaScript memory for administrative Live Mode calls (/run, /integrations/connect, /promotion/*, /holdout_score). Cleared on tab refresh and never sent in Demo Mode.
+                        </p>
+                      </div>
+                    )}
                   </div>
                 </div>
               )}
