@@ -1,0 +1,96 @@
+{
+  "trial_exp_demo_hybrid_v2_4": [
+    {
+      "id": 101,
+      "sample_id": "q_tuning_001",
+      "question": "What was the short-term capital gains tax rate on listed equity changed to in Budget 2024?",
+      "expected_answer": "20%",
+      "generated_answer": "Under the Union Budget 2024 revision, short-term capital gains tax on specified financial assets including listed equity was increased to 20%.",
+      "expected_term_pass_rate": 1.0,
+      "numerical_grounding_passed": 1,
+      "latency_ms": 1190.0,
+      "failure_category": null
+    },
+    {
+      "id": 102,
+      "sample_id": "q_tuning_002",
+      "question": "What is the additional deduction available under Section 80CCD(1B) for NPS?",
+      "expected_answer": "50,000",
+      "generated_answer": "Section 80CCD(1B) provides an exclusive additional deduction of up to Rs 50,000 for contributions to the National Pension System (NPS).",
+      "expected_term_pass_rate": 1.0,
+      "numerical_grounding_passed": 1,
+      "latency_ms": 1245.0,
+      "failure_category": null
+    },
+    {
+      "id": 103,
+      "sample_id": "q_tuning_003",
+      "question": "What is the turnover limit for mandatory GST registration for goods suppliers?",
+      "expected_answer": "40 lakh",
+      "generated_answer": "The standard threshold limit for mandatory GST registration for suppliers exclusively engaged in goods is Rs 40 lakh in most states.",
+      "expected_term_pass_rate": 1.0,
+      "numerical_grounding_passed": 1,
+      "latency_ms": 1360.0,
+      "failure_category": null
+    },
+    {
+      "id": 104,
+      "sample_id": "q_tuning_004",
+      "question": "What is the lock-in period for ELSS mutual funds?",
+      "expected_answer": "3 years",
+      "generated_answer": "ELSS (Equity Linked Savings Scheme) funds carry a statutory lock-in period of 3 years from the date of unit allotment.",
+      "expected_term_pass_rate": 1.0,
+      "numerical_grounding_passed": 1,
+      "latency_ms": 1150.0,
+      "failure_category": null
+    }
+  ],
+  "trial_exp_demo_hybrid_v2_3": [
+    {
+      "id": 201,
+      "sample_id": "q_tuning_001",
+      "question": "What was the short-term capital gains tax rate on listed equity changed to in Budget 2024?",
+      "expected_answer": "20%",
+      "generated_answer": "Short-term capital gains on listed equity were raised to 20% (up from the earlier 15% benchmark rate).",
+      "expected_term_pass_rate": 1.0,
+      "numerical_grounding_passed": 1,
+      "latency_ms": 1310.0,
+      "failure_category": null
+    },
+    {
+      "id": 202,
+      "sample_id": "q_tuning_003",
+      "question": "What is the GST rate for IT services and financial services?",
+      "expected_answer": "18%",
+      "generated_answer": "IT and financial services generally fall under the 18% GST bracket, alongside a 12% transitional exemption note.",
+      "expected_term_pass_rate": 1.0,
+      "numerical_grounding_passed": 0,
+      "latency_ms": 1480.0,
+      "failure_category": "ungrounded_figures"
+    }
+  ],
+  "_default": [
+    {
+      "id": 901,
+      "sample_id": "q_demo_001",
+      "question": "What is the CPI inflation target set by RBI?",
+      "expected_answer": "4%",
+      "generated_answer": "The RBI flexible inflation targeting framework sets a medium-term CPI inflation target of 4% with a +/- 2% tolerance band.",
+      "expected_term_pass_rate": 1.0,
+      "numerical_grounding_passed": 1,
+      "latency_ms": 1220.0,
+      "failure_category": null
+    },
+    {
+      "id": 902,
+      "sample_id": "q_demo_002",
+      "question": "What is the minimum SIP amount in most mutual funds?",
+      "expected_answer": "500",
+      "generated_answer": "Most domestic mutual fund schemes allow Systematic Investment Plans starting at Rs 500 per installment.",
+      "expected_term_pass_rate": 1.0,
+      "numerical_grounding_passed": 1,
+      "latency_ms": 1185.0,
+      "failure_category": null
+    }
+  ]
+}

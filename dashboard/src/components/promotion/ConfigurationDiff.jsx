@@ -160,11 +160,15 @@ export default function ConfigurationDiff({
             <span className="diff-metric-label">Composite score</span>
             <div className="diff-metric-comparison">
               <span className="diff-metric-base mono-nums">
-                {baselineMetrics?.composite_score?.toFixed(4) || '---'}
+                {typeof baselineMetrics?.composite_score === 'number'
+                  ? baselineMetrics.composite_score.toFixed(4)
+                  : 'Unavailable'}
               </span>
               <ArrowRight size={12} className="diff-metric-arrow" />
               <span className="diff-metric-cand mono-nums" style={{ color: 'var(--color-cool)' }}>
-                {candidateMetrics?.composite_score?.toFixed(4) || '---'}
+                {typeof candidateMetrics?.composite_score === 'number'
+                  ? candidateMetrics.composite_score.toFixed(4)
+                  : 'Unavailable'}
               </span>
               {typeof candidateMetrics?.composite_score === 'number' && typeof baselineMetrics?.composite_score === 'number' && (
                 <span className={`diff-delta-chip mono-nums ${candidateMetrics.composite_score >= baselineMetrics.composite_score ? 'positive' : 'negative'}`}>
@@ -179,11 +183,15 @@ export default function ConfigurationDiff({
             <span className="diff-metric-label">Tuning accuracy</span>
             <div className="diff-metric-comparison">
               <span className="diff-metric-base mono-nums">
-                {baselineMetrics?.score ? (baselineMetrics.score * 100).toFixed(1) + '%' : '---'}
+                {typeof baselineMetrics?.score === 'number'
+                  ? `${(baselineMetrics.score * 100).toFixed(1)}%`
+                  : 'Unavailable'}
               </span>
               <ArrowRight size={12} className="diff-metric-arrow" />
               <span className="diff-metric-cand mono-nums" style={{ color: 'var(--color-sage)' }}>
-                {candidateMetrics?.score ? (candidateMetrics.score * 100).toFixed(1) + '%' : '---'}
+                {typeof candidateMetrics?.score === 'number'
+                  ? `${(candidateMetrics.score * 100).toFixed(1)}%`
+                  : 'Unavailable'}
               </span>
               {typeof candidateMetrics?.score === 'number' && typeof baselineMetrics?.score === 'number' && (
                 <span className={`diff-delta-chip mono-nums ${candidateMetrics.score >= baselineMetrics.score ? 'positive' : 'negative'}`}>
@@ -198,11 +206,15 @@ export default function ConfigurationDiff({
             <span className="diff-metric-label">Mean latency</span>
             <div className="diff-metric-comparison">
               <span className="diff-metric-base mono-nums">
-                {baselineMetrics?.avg_latency_ms ? baselineMetrics.avg_latency_ms.toFixed(0) + 'ms' : '---'}
+                {typeof baselineMetrics?.avg_latency_ms === 'number' && baselineMetrics.avg_latency_ms > 0
+                  ? `${baselineMetrics.avg_latency_ms.toFixed(0)}ms`
+                  : 'Unavailable'}
               </span>
               <ArrowRight size={12} className="diff-metric-arrow" />
               <span className="diff-metric-cand mono-nums">
-                {candidateMetrics?.avg_latency_ms ? candidateMetrics.avg_latency_ms.toFixed(0) + 'ms' : '---'}
+                {typeof candidateMetrics?.avg_latency_ms === 'number' && candidateMetrics.avg_latency_ms > 0
+                  ? `${candidateMetrics.avg_latency_ms.toFixed(0)}ms`
+                  : 'Unavailable'}
               </span>
             </div>
           </div>

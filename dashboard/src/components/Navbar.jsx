@@ -1,7 +1,15 @@
 import React from 'react';
-import { Terminal, Github, LayoutDashboard, Home, ArrowRight, ExternalLink } from 'lucide-react';
+import { Terminal, Github, LayoutDashboard, Home, ArrowRight } from 'lucide-react';
+import ModeSelector from './common/ModeSelector';
 
-export default function Navbar({ currentPath = '/', onNavigate, status = 'idle' }) {
+export default function Navbar({
+  currentPath = '/',
+  onNavigate,
+  status = 'idle',
+  dataMode = 'demo',
+  backendStatus = 'idle',
+  onSelectMode
+}) {
   const isConsole = currentPath.startsWith('/console');
 
   return (
@@ -38,7 +46,7 @@ export default function Navbar({ currentPath = '/', onNavigate, status = 'idle' 
           >
             <LayoutDashboard className="w-4 h-4" />
             <span>Console</span>
-            {status === 'running' && (
+            {dataMode === 'live' && status === 'running' && (
               <span className="nav-status-dot running" title="Optimization run in progress" />
             )}
           </button>
@@ -46,10 +54,11 @@ export default function Navbar({ currentPath = '/', onNavigate, status = 'idle' 
       </div>
 
       <div className="navbar-right">
-        <div className={`status-pill ${status === 'running' ? 'running' : 'idle'}`}>
-          <span className="status-indicator-dot" />
-          <span className="status-text">{status === 'running' ? 'Optimization Active' : 'Engine Ready'}</span>
-        </div>
+        <ModeSelector
+          dataMode={dataMode}
+          backendStatus={backendStatus}
+          onSelectMode={onSelectMode}
+        />
 
         <a
           href="https://github.com/R1shabhCodes/AutoTune"

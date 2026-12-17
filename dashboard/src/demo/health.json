@@ -1,0 +1,23 @@
+{
+  "status": "healthy",
+  "backend": "simulated",
+  "is_demo": true,
+  "inference_url": "Simulated Provider (Demo Fixtures)",
+  "ollama_available": false,
+  "optimizer": {
+    "model": "diagnostician-demo (simulated)",
+    "ready": true
+  },
+  "generator": {
+    "model": "rag-generator-demo (simulated)",
+    "ready": true
+  },
+  "available_models": [
+    "diagnostician-demo (simulated)",
+    "rag-generator-demo (simulated)"
+  ],
+  "warnings": [
+    "Demo Mode active: displaying simulated provider telemetry without connecting to a backend."
+  ],
+  "errors": []
+}

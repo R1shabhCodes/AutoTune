@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import StatusBadge from '../components/common/StatusBadge';
 import EmptyState from '../components/common/EmptyState';
+import LoadingState from '../components/common/LoadingState';
 import ExperimentWizard from '../components/experiment/ExperimentWizard';
 import TrialDetailDrawer from '../components/history/TrialDetailDrawer';
 import { api } from '../api/client';
@@ -23,7 +24,10 @@ export default function TrialWorkspaceView({
   onStartRun,
   errorMsg = null,
   onDownloadReport,
-  adapters = []
+  adapters = [],
+  isDemoMode = false,
+  dataMode = 'demo',
+  loading = false
 }) {
   const [viewMode, setViewMode] = useState('chart'); // 'chart' | 'table'
   const [selectedIters, setSelectedIters] = useState([]);
@@ -40,10 +44,10 @@ export default function TrialWorkspaceView({
   const pageSize = 12;
 
   useEffect(() => {
-    api.getExperiments()
+    api.getExperiments({ mode: dataMode })
       .then(res => setExperimentsList(Array.isArray(res) ? res : []))
       .catch(() => setExperimentsList([]));
-  }, []);
+  }, [dataMode, iterations.length]);
 
   // Filtered table rows with pagination
   const filteredTableRows = useMemo(() => {
@@ -214,6 +218,10 @@ export default function TrialWorkspaceView({
 
   const isRunning = status === 'running';
 
+  if (loading && iterations.length === 0) {
+    return <LoadingState message="Connecting to live AutoTune backend and loading trial history..." />;
+  }
+
   return (
     <div className="workspace-container">
       {/* Top Grid: Controls + Champion Configuration */}
@@ -289,7 +297,8 @@ export default function TrialWorkspaceView({
                 type="button"
                 className="console-btn-primary"
                 onClick={() => onStartRun()}
-                disabled={isRunning}
+                disabled={isRunning || isDemoMode}
+                title={isDemoMode ? 'Execution disabled in Demo Mode — switch to Live Mode to run' : 'Launch optimization trials'}
               >
                 {isRunning ? (
                   <>
@@ -1009,6 +1018,7 @@ export default function TrialWorkspaceView({
         onLaunch={onStartRun}
         adapters={adapters}
         isSystemRunning={isRunning}
+        isDemoMode={isDemoMode}
       />
 
       {/* Trial Detail Inspection Drawer */}

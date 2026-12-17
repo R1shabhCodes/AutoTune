@@ -1,13 +1,12 @@
 import React from 'react';
-import { 
-  Radio, 
-  Download, 
-  ExternalLink, 
-  PanelLeft, 
-  Cpu, 
-  Server,
-  Activity
+import {
+  Radio,
+  Download,
+  ExternalLink,
+  PanelLeft,
+  Server
 } from 'lucide-react';
+import ModeSelector from '../common/ModeSelector';
 
 const PAGE_LABELS = {
   overview: 'Overview',
@@ -20,23 +19,39 @@ const PAGE_LABELS = {
   settings: 'Settings'
 };
 
-export default function Header({ 
-  health, 
-  activeApp = 'Finance RAG (Internal)', 
+export default function Header({
+  health,
+  activeApp = 'Finance RAG (Internal)',
   activePage = 'overview',
-  onDownloadReport, 
-  wsStatus, 
+  onDownloadReport,
+  wsStatus,
   runStatus = 'idle',
   onNavigateHome,
   onToggleSidebar,
-  isSidebarCollapsed
+  isSidebarCollapsed,
+  dataMode = 'demo',
+  backendStatus = 'idle',
+  onSelectMode
 }) {
+  const isDemo = dataMode === 'demo';
   const isHealthy = health && health.status === 'healthy';
   const isDegraded = health && health.status === 'degraded';
-  
+
   let healthColor = 'var(--color-bad)';
   let healthLabel = 'Backend offline';
-  if (isHealthy) {
+  if (isDemo) {
+    healthColor = 'var(--color-accent)';
+    healthLabel = 'Simulated fixtures';
+  } else if (backendStatus === 'connecting') {
+    healthColor = 'var(--color-cool)';
+    healthLabel = 'Connecting…';
+  } else if (backendStatus === 'sleeping') {
+    healthColor = 'var(--color-accent)';
+    healthLabel = 'Backend sleeping';
+  } else if (backendStatus === 'unavailable') {
+    healthColor = 'var(--color-bad)';
+    healthLabel = 'Backend unavailable';
+  } else if (isHealthy) {
     healthColor = 'var(--color-ok)';
     healthLabel = 'Providers online';
   } else if (isDegraded) {
@@ -47,7 +62,7 @@ export default function Header({
     healthLabel = 'Ollama offline';
   }
 
-  const modelSummary = health?.optimizer?.model 
+  const modelSummary = health?.optimizer?.model
     ? `${health.optimizer.model} / ${health.generator?.model || 'llama3.2'}`
     : 'Local models';
 
@@ -97,71 +112,83 @@ export default function Header({
           </span>
         </div>
 
-        <div 
-          style={{ 
-            display: 'flex', 
-            alignItems: 'center', 
-            gap: 'var(--space-2xs)', 
-            fontSize: 'var(--text-xs)', 
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 'var(--space-2xs)',
+            fontSize: 'var(--text-xs)',
             color: 'var(--color-muted)',
             padding: '2px 8px',
             background: 'var(--color-paper-2)',
             border: 'var(--rule-hair) solid var(--color-rule)',
             borderRadius: 'var(--radius-pill)',
-            whiteSpace: 'nowrap'
+            whiteSpace: 'nowrap',
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
+            maxWidth: '240px'
           }}
           title="Active target RAG application"
         >
-          <Server size={12} style={{ color: 'var(--color-cool)' }} />
+          <Server size={12} style={{ color: 'var(--color-cool)', flexShrink: 0 }} />
           <span>target:</span>
-          <span style={{ color: 'var(--color-ink)', fontFamily: 'var(--font-outlier)' }}>
+          <span style={{ color: 'var(--color-ink)', fontFamily: 'var(--font-outlier)', overflow: 'hidden', textOverflow: 'ellipsis' }}>
             {activeApp}
           </span>
         </div>
       </div>
 
-      {/* Right: Live WebSocket, Ollama status, actions */}
+      {/* Right: Mode Selector, WebSocket, Provider status, actions */}
       <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-xs)', flexShrink: 0 }}>
-        {/* WebSocket Stream Indicator */}
-        <div 
-          style={{ 
-            display: 'flex', 
-            alignItems: 'center', 
-            gap: '4px', 
-            fontSize: 'var(--text-xs)', 
-            color: 'var(--color-muted)',
-            padding: '3px 8px',
-            borderRadius: 'var(--radius-pill)',
-            background: 'var(--color-paper-2)',
-            border: 'var(--rule-hair) solid var(--color-rule)'
-          }} 
-          title={`WebSocket stream status: ${wsStatus}`}
-        >
-          <Radio 
-            size={11} 
-            style={{ 
-              color: runStatus === 'running' 
-                ? 'var(--color-cool)' 
-                : wsStatus === 'connected' 
-                ? 'var(--color-ok)' 
-                : wsStatus === 'reconnecting' 
-                ? 'var(--color-accent)' 
-                : 'var(--color-bad)',
-              flexShrink: 0
-            }} 
-          />
-          <span style={{ fontFamily: 'var(--font-outlier)' }}>
-            {runStatus === 'running' 
-              ? 'Optimizing' 
-              : wsStatus === 'connected' 
-              ? 'Telemetry live' 
-              : wsStatus === 'reconnecting' 
-              ? 'Reconnecting…' 
-              : 'Telemetry offline'}
-          </span>
-        </div>
+        <ModeSelector
+          dataMode={dataMode}
+          backendStatus={backendStatus}
+          onSelectMode={onSelectMode}
+          compact={true}
+        />
 
-        {/* Real Ollama & Model Status */}
+        {/* WebSocket Stream Indicator (Live Mode only) */}
+        {!isDemo && (
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '4px',
+              fontSize: 'var(--text-xs)',
+              color: 'var(--color-muted)',
+              padding: '3px 8px',
+              borderRadius: 'var(--radius-pill)',
+              background: 'var(--color-paper-2)',
+              border: 'var(--rule-hair) solid var(--color-rule)'
+            }}
+            title={`WebSocket stream status: ${wsStatus}`}
+          >
+            <Radio
+              size={11}
+              style={{
+                color: runStatus === 'running'
+                  ? 'var(--color-cool)'
+                  : wsStatus === 'connected'
+                  ? 'var(--color-ok)'
+                  : wsStatus === 'reconnecting'
+                  ? 'var(--color-accent)'
+                  : 'var(--color-bad)',
+                flexShrink: 0
+              }}
+            />
+            <span style={{ fontFamily: 'var(--font-outlier)' }}>
+              {runStatus === 'running'
+                ? 'Optimizing'
+                : wsStatus === 'connected'
+                ? 'Telemetry live'
+                : wsStatus === 'reconnecting'
+                ? 'Reconnecting…'
+                : 'Telemetry offline'}
+            </span>
+          </div>
+        )}
+
+        {/* Provider / Demo Status */}
         <div
           style={{
             display: 'flex',
@@ -205,7 +232,7 @@ export default function Header({
               cursor: 'pointer',
               transition: 'border-color var(--dur-micro) var(--ease-out)'
             }}
-            title="Download latest markdown optimization report"
+            title={isDemo ? 'Download simulated Demo Mode sample report' : 'Download latest markdown optimization report'}
           >
             <Download size={12} />
             <span>Report</span>
@@ -229,7 +256,7 @@ export default function Header({
               cursor: 'pointer',
               transition: 'border-color var(--dur-micro) var(--ease-out)'
             }}
-            title="Switch to marketing landing page"
+            title="Switch to product home page"
           >
             <ExternalLink size={12} />
             <span>Home</span>

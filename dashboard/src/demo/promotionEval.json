@@ -1,0 +1,43 @@
+{
+  "is_demo": true,
+  "eligible_for_promotion": true,
+  "parameter_diffs": [
+    {
+      "parameter": "chunk_size",
+      "old_value": 250,
+      "new_value": 500,
+      "changed": true
+    },
+    {
+      "parameter": "chunk_overlap",
+      "old_value": 25,
+      "new_value": 80,
+      "changed": true
+    },
+    {
+      "parameter": "top_k",
+      "old_value": 2,
+      "new_value": 4,
+      "changed": true
+    },
+    {
+      "parameter": "temperature",
+      "old_value": 0.1,
+      "new_value": 0.0,
+      "changed": true
+    },
+    {
+      "parameter": "retrieval_strategy",
+      "old_value": "vector",
+      "new_value": "hybrid",
+      "changed": true
+    }
+  ],
+  "holdout_results": {
+    "candidate_score": 0.8333,
+    "baseline_score": 0.6667,
+    "passed": true
+  },
+  "regression_results": null,
+  "recommendation": "SIMULATED PREVIEW (Demo Mode): Candidate beats baseline on sample holdout fixture (0.8333 vs 0.6667). Switch to Live Mode to execute production promotion."
+}

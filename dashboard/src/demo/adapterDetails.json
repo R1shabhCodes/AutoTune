@@ -1,0 +1,126 @@
+{
+  "demo-finance-rag": {
+    "adapter_id": "demo-finance-rag",
+    "is_active": true,
+    "application": "demo-finance-rag (simulated)",
+    "version": "2.0.0-demo",
+    "integration_version": "2.0.0",
+    "mode": "optimize",
+    "description": "Simulated benchmark finance RAG adapter indexing sample policy and tax circular extracts (Demo Mode fixture).",
+    "capabilities": {
+      "query": true,
+      "apply_config": true,
+      "restore_config": true,
+      "validate_config": true,
+      "rebuild_index": true,
+      "contexts_exposed": true,
+      "scores_exposed": true,
+      "usage_exposed": true,
+      "citations_exposed": true
+    },
+    "parameters": {
+      "chunk_size": {
+        "type": "integer",
+        "default": 250,
+        "current": 500,
+        "min": 100,
+        "max": 2000,
+        "step": 50,
+        "description": "Text chunk size in characters"
+      },
+      "chunk_overlap": {
+        "type": "integer",
+        "default": 25,
+        "current": 80,
+        "min": 0,
+        "max": 500,
+        "step": 10,
+        "description": "Overlap between adjacent chunks in characters"
+      },
+      "top_k": {
+        "type": "integer",
+        "default": 2,
+        "current": 4,
+        "min": 1,
+        "max": 15,
+        "step": 1,
+        "description": "Number of chunks retrieved per query"
+      },
+      "temperature": {
+        "type": "float",
+        "default": 0.1,
+        "current": 0.0,
+        "min": 0.0,
+        "max": 1.0,
+        "step": 0.1,
+        "description": "LLM generation sampling temperature"
+      },
+      "retrieval_strategy": {
+        "type": "categorical",
+        "default": "vector",
+        "current": "hybrid",
+        "options": [
+          "vector",
+          "bm25",
+          "hybrid"
+        ],
+        "description": "Retrieval search strategy"
+      }
+    },
+    "current_config": {
+      "chunk_size": 500,
+      "chunk_overlap": 80,
+      "top_k": 4,
+      "temperature": 0.0,
+      "retrieval_strategy": "hybrid"
+    },
+    "health_status": "healthy",
+    "health_message": "Simulated demo adapter online (no live backend connected)"
+  },
+  "demo-cloud-docs": {
+    "adapter_id": "demo-cloud-docs",
+    "is_active": false,
+    "application": "demo-cloud-architecture-rag (simulated)",
+    "version": "1.2.0-demo",
+    "integration_version": "2.0.0",
+    "mode": "observe",
+    "description": "Read-only external REST RAG adapter fixture demonstrating Observe Mode telemetry without dynamic config mutation.",
+    "capabilities": {
+      "query": true,
+      "apply_config": false,
+      "restore_config": false,
+      "validate_config": false,
+      "rebuild_index": false,
+      "contexts_exposed": true,
+      "scores_exposed": true,
+      "usage_exposed": true,
+      "citations_exposed": false
+    },
+    "parameters": {
+      "top_k": {
+        "type": "integer",
+        "default": 4,
+        "current": 4,
+        "min": 1,
+        "max": 10,
+        "step": 1,
+        "description": "Context count returned by remote service"
+      },
+      "similarity_threshold": {
+        "type": "float",
+        "default": 0.75,
+        "current": 0.75,
+        "min": 0.5,
+        "max": 0.99,
+        "step": 0.05,
+        "description": "Minimum cosine cutoff threshold"
+      }
+    },
+    "current_config": {
+      "top_k": 4,
+      "similarity_threshold": 0.75
+    },
+    "health_status": "healthy",
+    "health_message": "Simulated read-only observe endpoint"
+  }
+}

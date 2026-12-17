@@ -61,7 +61,7 @@ function ParameterRow({ name, schema }) {
 }
 
 /** Adapter detail drawer — full manifest, params, config, health */
-function AdapterDrawer({ adapterId, onClose }) {
+function AdapterDrawer({ adapterId, onClose, dataMode = 'demo' }) {
   const [detail, setDetail] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -70,11 +70,11 @@ function AdapterDrawer({ adapterId, onClose }) {
     if (!adapterId) return;
     setLoading(true);
     setError(null);
-    api.getAdapterDetail(adapterId)
+    api.getAdapterDetail(adapterId, { mode: dataMode })
       .then(setDetail)
       .catch(err => setError(err.message || 'Failed to load adapter detail'))
       .finally(() => setLoading(false));
-  }, [adapterId]);
+  }, [adapterId, dataMode]);
 
   const capabilityLabels = {
     query: 'Query execution',
@@ -256,7 +256,7 @@ function AdapterDrawer({ adapterId, onClose }) {
 }
 
 /** Connect form for registering a new REST RAG endpoint */
-function ConnectEndpointForm({ onConnect, connecting, connectError, connectResult }) {
+function ConnectEndpointForm({ onConnect, connecting, connectError, connectResult, isDemoMode = false }) {
   const [expanded, setExpanded] = useState(false);
   const [form, setForm] = useState({
     id: '',
@@ -304,6 +304,15 @@ function ConnectEndpointForm({ onConnect, connecting, connectError, connectResul
             Registers a remote RAG service conforming to the AutoTune REST protocol.
             The endpoint must expose <code>/autotune/manifest</code> and <code>/autotune/query</code>.
           </p>
+
+          {isDemoMode && (
+            <div className="app-gap-notice" role="note" style={{ marginBottom: 'var(--space-xs)' }}>
+              <Lock size={12} style={{ flexShrink: 0 }} />
+              <span>
+                Registering external endpoints is disabled in Demo Mode. Switch to Live Mode with a running FastAPI backend.
+              </span>
+            </div>
+          )}
 
           <div className="app-form-row">
             <label className="app-form-label" htmlFor="conn-id">Adapter ID</label>
@@ -392,7 +401,8 @@ function ConnectEndpointForm({ onConnect, connecting, connectError, connectResul
             <button
               type="submit"
               className="app-connect-submit-btn"
-              disabled={connecting || !form.base_url}
+              disabled={connecting || !form.base_url || isDemoMode}
+              title={isDemoMode ? 'Disabled in Demo Mode' : undefined}
             >
               {connecting
                 ? <><RefreshCw size={12} className="animate-spin" aria-label="Connecting" /> <span style={{ whiteSpace: 'nowrap' }}>Connecting</span></>
@@ -470,7 +480,7 @@ function AdapterCard({ adapterId, meta, isSelected, onClick }) {
 }
 
 /** Main ApplicationsView */
-export default function ApplicationsView({ adapters, onRefresh }) {
+export default function ApplicationsView({ adapters, onRefresh, isDemoMode = false, dataMode = 'demo' }) {
   const [adapterMap, setAdapterMap] = useState({});
   const [loadingMap, setLoadingMap] = useState(true);
   const [mapError, setMapError] = useState(null);
@@ -481,11 +491,11 @@ export default function ApplicationsView({ adapters, onRefresh }) {
   const [connectError, setConnectError] = useState(null);
   const [connectResult, setConnectResult] = useState(null);
 
-  // Fetch the richer adapter list from API
+  // Fetch the richer adapter list from API or Demo fixtures
   const fetchAdapterMap = useCallback(() => {
     setLoadingMap(true);
     setMapError(null);
-    api.getAdapters()
+    api.getAdapters({ mode: dataMode })
       .then(data => {
         // Backend returns { adapter_id: { application, mode, ... }, ... }
         if (data && typeof data === 'object' && !Array.isArray(data)) {
@@ -498,13 +508,18 @@ export default function ApplicationsView({ adapters, onRefresh }) {
       })
       .catch(err => setMapError(err.message || 'Failed to load adapters'))
       .finally(() => setLoadingMap(false));
-  }, []);
+  }, [dataMode]);
 
   useEffect(() => {
+    setSelectedId(null);
     fetchAdapterMap();
   }, [fetchAdapterMap, adapters]);
 
   const handleConnect = async (payload) => {
+    if (isDemoMode) {
+      setConnectError('Connecting remote adapters is disabled in Demo Mode.');
+      return;
+    }
     setConnecting(true);
     setConnectError(null);
     setConnectResult(null);
@@ -589,6 +604,7 @@ export default function ApplicationsView({ adapters, onRefresh }) {
             connecting={connecting}
             connectError={connectError}
             connectResult={connectResult}
+            isDemoMode={isDemoMode}
           />
         </div>
 
@@ -597,6 +613,7 @@ export default function ApplicationsView({ adapters, onRefresh }) {
           <AdapterDrawer
             adapterId={selectedId}
             onClose={() => setSelectedId(null)}
+            dataMode={dataMode}
           />
         )}
       </div>

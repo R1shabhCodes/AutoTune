@@ -1,0 +1,34 @@
+{
+  "is_demo": true,
+  "score": 0.9286,
+  "composite_score": 0.8714,
+  "avg_latency_ms": 1310.4,
+  "total_tokens": 3120,
+  "holdout_score": 0.8333,
+  "experiment_id": "exp_demo_hybrid_v2",
+  "iteration_number": 8,
+  "config": {
+    "chunk_size": 500,
+    "chunk_overlap": 80,
+    "top_k": 4,
+    "temperature": 0.0,
+    "retrieval_strategy": "hybrid",
+    "prompt_template": "Answer the question based ONLY on the context provided. If you do not know the answer, say you do not know.\n\nContext:\n{context}\n\nQuestion: {question}\n\nAnswer:"
+  },
+  "candidate_config": {
+    "chunk_size": 500,
+    "chunk_overlap": 80,
+    "top_k": 4,
+    "temperature": 0.0,
+    "retrieval_strategy": "hybrid",
+    "prompt_template": "Answer the question based ONLY on the context provided. If you do not know the answer, say you do not know.\n\nContext:\n{context}\n\nQuestion: {question}\n\nAnswer:"
+  },
+  "baseline_config": {
+    "chunk_size": 250,
+    "chunk_overlap": 25,
+    "top_k": 2,
+    "temperature": 0.1,
+    "retrieval_strategy": "vector",
+    "prompt_template": "Answer the question based ONLY on the context provided. If you do not know the answer, say you do not know.\n\nContext:\n{context}\n\nQuestion: {question}\n\nAnswer:"
+  }
+}

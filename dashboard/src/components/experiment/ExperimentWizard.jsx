@@ -9,7 +9,8 @@ export default function ExperimentWizard({
   onClose,
   onLaunch,
   adapters = [],
-  isSystemRunning = false
+  isSystemRunning = false,
+  isDemoMode = false
 }) {
   // Form State
   const [adapterId, setAdapterId] = useState('default');
@@ -77,6 +78,11 @@ export default function ExperimentWizard({
   const handleSubmit = async (e) => {
     e.preventDefault();
     setSubmitError(null);
+
+    if (isDemoMode) {
+      setSubmitError('Launching optimization runs is disabled in Demo Mode. Switch to Live Mode with a running backend.');
+      return;
+    }
 
     if (isSystemRunning) {
       setSubmitError('An optimization study is already in progress.');
@@ -448,6 +454,15 @@ export default function ExperimentWizard({
             </div>
           </section>
 
+          {isDemoMode && (
+            <div className="app-gap-notice" role="note" style={{ marginBottom: 'var(--space-xs)' }}>
+              <AlertCircle size={14} style={{ flexShrink: 0 }} />
+              <span>
+                <strong>Demo Mode active:</strong> You can inspect parameter search configuration here, but starting live optimization studies is disabled in Demo Mode.
+              </span>
+            </div>
+          )}
+
           {submitError && (
             <div className="error-callout" role="alert">
               <AlertCircle size={15} />
@@ -468,7 +483,8 @@ export default function ExperimentWizard({
             <button 
               type="submit" 
               className="console-btn-primary"
-              disabled={isSubmitting || isObserveMode || isSystemRunning}
+              disabled={isSubmitting || isObserveMode || isSystemRunning || isDemoMode}
+              title={isDemoMode ? 'Disabled in Demo Mode' : undefined}
             >
               {isSubmitting ? (
                 <>
