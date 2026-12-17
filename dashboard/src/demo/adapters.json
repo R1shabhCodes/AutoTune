@@ -1,0 +1,45 @@
+{
+  "demo-finance-rag": {
+    "application": "demo-finance-rag (simulated)",
+    "mode": "optimize",
+    "is_active": true,
+    "capabilities": {
+      "query": true,
+      "apply_config": true,
+      "restore_config": true,
+      "validate_config": true,
+      "rebuild_index": true,
+      "contexts_exposed": true,
+      "scores_exposed": true,
+      "usage_exposed": true,
+      "citations_exposed": true
+    },
+    "parameters": [
+      "chunk_size",
+      "chunk_overlap",
+      "top_k",
+      "temperature",
+      "retrieval_strategy"
+    ]
+  },
+  "demo-cloud-docs": {
+    "application": "demo-cloud-architecture-rag (simulated)",
+    "mode": "observe",
+    "is_active": false,
+    "capabilities": {
+      "query": true,
+      "apply_config": false,
+      "restore_config": false,
+      "validate_config": false,
+      "rebuild_index": false,
+      "contexts_exposed": true,
+      "scores_exposed": true,
+      "usage_exposed": true,
+      "citations_exposed": false
+    },
+    "parameters": [
+      "top_k",
+      "similarity_threshold"
+    ]
+  }
+}

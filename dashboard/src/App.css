@@ -5444,3 +5444,149 @@ body {
   border: var(--rule-hair) solid var(--color-rule);
   border-radius: var(--radius-card);
 }
+
+
+/* ==========================================================================
+   AutoTune 2.0 · Demo / Live Mode Selector & Non-Blocking Status Banner
+   ========================================================================== */
+
+.mode-selector-wrap {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.mode-segmented-control {
+  display: inline-flex;
+  align-items: center;
+  background: var(--color-paper-1, #111418);
+  border: var(--rule-hair, 1px) solid var(--color-rule-2, #2a313a);
+  border-radius: var(--radius-pill, 999px);
+  padding: 2px;
+  gap: 2px;
+}
+
+.mode-seg-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: var(--radius-pill, 999px);
+  border: none;
+  background: transparent;
+  color: var(--color-muted, #8e98a6);
+  font-size: var(--text-xs, 0.75rem);
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.mode-seg-btn:hover {
+  color: var(--color-ink, #edf2f7);
+}
+
+.mode-seg-btn.is-active.is-demo {
+  background: var(--color-accent-soft, rgba(245, 158, 11, 0.15));
+  color: var(--color-accent, #f59e0b);
+}
+
+.mode-seg-btn.is-active.is-live {
+  background: var(--color-ok-soft, rgba(16, 185, 129, 0.15));
+  color: var(--color-ok, #10b981);
+}
+
+.mode-state-badge {
+  font-family: var(--font-outlier, monospace);
+  font-size: 11px;
+  padding: 3px 8px;
+  border-radius: var(--radius-pill, 999px);
+  border: var(--rule-hair, 1px) solid var(--color-rule, #222831);
+  background: var(--color-paper-2, #171b22);
+  color: var(--color-muted, #8e98a6);
+  white-space: nowrap;
+}
+
+.mode-state-badge.is-demo {
+  color: var(--color-accent, #f59e0b);
+  border-color: rgba(245, 158, 11, 0.3);
+}
+
+.mode-state-badge.is-online {
+  color: var(--color-ok, #10b981);
+  border-color: rgba(16, 185, 129, 0.3);
+}
+
+.mode-state-badge.is-connecting,
+.mode-state-badge.is-sleeping {
+  color: var(--color-cool, #38bdf8);
+  border-color: rgba(56, 189, 248, 0.3);
+}
+
+.mode-state-badge.is-unavailable {
+  color: var(--color-bad, #f87171);
+  border-color: rgba(248, 113, 113, 0.3);
+}
+
+.console-mode-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm, 0.75rem);
+  padding: 7px var(--space-md, 1rem);
+  font-size: var(--text-xs, 0.75rem);
+  border-bottom: var(--rule-hair, 1px) solid var(--color-rule, #222831);
+  background: var(--color-paper-2, #171b22);
+  color: var(--color-ink-2, #cbd5e1);
+  flex-shrink: 0;
+  flex-wrap: wrap;
+}
+
+.console-mode-banner.is-demo {
+  background: rgba(56, 189, 248, 0.06);
+}
+
+.console-mode-banner.is-fallback {
+  background: rgba(245, 158, 11, 0.08);
+  border-bottom-color: rgba(245, 158, 11, 0.25);
+}
+
+.console-mode-banner.is-connecting {
+  background: rgba(56, 189, 248, 0.08);
+}
+
+.mode-banner-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.mode-banner-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.mode-banner-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: var(--radius-pill, 999px);
+  border: var(--rule-hair, 1px) solid var(--color-rule-2, #2a313a);
+  background: var(--color-paper-3, #1d222b);
+  color: var(--color-ink, #edf2f7);
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.mode-banner-btn:hover {
+  border-color: var(--color-cool, #38bdf8);
+}
+
+.mode-banner-btn.secondary {
+  background: transparent;
+  color: var(--color-muted, #8e98a6);
+}

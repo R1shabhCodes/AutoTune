@@ -1,0 +1,77 @@
+{
+  "is_demo": true,
+  "total_experiments": 2,
+  "total_trials": 10,
+  "completed_trials": 10,
+  "accepted_trials": 4,
+  "rejected_trials": 6,
+  "average_latency_ms": 1418.4,
+  "average_evaluation_score": 0.7214,
+  "recent_activity": [
+    {
+      "iteration_number": 9,
+      "experiment_id": "exp_demo_hybrid_v2",
+      "param": "top_k",
+      "old_value": "4",
+      "new_value": "8",
+      "new_score": 0.8571,
+      "composite_score": 0.7792,
+      "accepted": 0,
+      "avg_latency_ms": 2380.0,
+      "proposal_status": "success",
+      "timestamp": "2026-11-12 14:22:10"
+    },
+    {
+      "iteration_number": 8,
+      "experiment_id": "exp_demo_hybrid_v2",
+      "param": "chunk_overlap",
+      "old_value": "40",
+      "new_value": "80",
+      "new_score": 0.9286,
+      "composite_score": 0.8714,
+      "accepted": 1,
+      "avg_latency_ms": 1310.4,
+      "proposal_status": "success",
+      "timestamp": "2026-11-12 14:19:42"
+    },
+    {
+      "iteration_number": 7,
+      "experiment_id": "exp_demo_hybrid_v2",
+      "param": "temperature",
+      "old_value": "0.0",
+      "new_value": "0.4",
+      "new_score": 0.7857,
+      "composite_score": 0.7420,
+      "accepted": 0,
+      "avg_latency_ms": 1395.0,
+      "proposal_status": "success",
+      "timestamp": "2026-11-12 14:16:08"
+    },
+    {
+      "iteration_number": 6,
+      "experiment_id": "exp_demo_hybrid_v2",
+      "param": "retrieval_strategy",
+      "old_value": "vector",
+      "new_value": "hybrid",
+      "new_score": 0.8571,
+      "composite_score": 0.8195,
+      "accepted": 1,
+      "avg_latency_ms": 1285.2,
+      "proposal_status": "success",
+      "timestamp": "2026-11-12 14:12:51"
+    },
+    {
+      "iteration_number": 5,
+      "experiment_id": "exp_demo_hybrid_v2",
+      "param": "chunk_size",
+      "old_value": "250",
+      "new_value": "500",
+      "new_score": 0.7857,
+      "composite_score": 0.7681,
+      "accepted": 1,
+      "avg_latency_ms": 1210.0,
+      "proposal_status": "success",
+      "timestamp": "2026-11-12 14:09:15"
+    }
+  ]
+}

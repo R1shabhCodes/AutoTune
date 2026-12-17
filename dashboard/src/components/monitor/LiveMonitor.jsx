@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import StatusBadge from '../common/StatusBadge';
 import EmptyState from '../common/EmptyState';
+import LoadingState from '../common/LoadingState';
 
 export default function LiveMonitor({
   status = 'idle',
@@ -20,8 +21,13 @@ export default function LiveMonitor({
   holdoutScore = null,
   errorMsg = null,
   onOpenWizard,
-  activeAppName = 'Finance RAG (Internal)'
+  activeAppName = 'Finance RAG (Internal)',
+  isDemoMode = false,
+  loading = false
 }) {
+  if (loading && iterations.length === 0) {
+    return <LoadingState message="Connecting to live experiment telemetry and WebSocket stream..." />;
+  }
   const isRunning = status === 'running';
 
   // Filter iterations belonging to current active experiment if specified, or use recent iteration run
@@ -114,13 +120,15 @@ export default function LiveMonitor({
             <div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-xs)' }}>
                 <h1 className="monitor-heading">Live experiment monitor</h1>
-                <StatusBadge 
-                  status={isRunning ? 'running' : 'idle'} 
-                  label={isRunning ? 'Study in progress' : completedCount > 0 ? 'Study complete' : 'Idle'} 
+                <StatusBadge
+                  status={isRunning ? 'running' : 'idle'}
+                  label={isDemoMode ? 'Demo sample study' : isRunning ? 'Study in progress' : completedCount > 0 ? 'Study complete' : 'Idle'}
                 />
               </div>
               <span className="monitor-subheading">
-                Real-time WebSocket telemetry for Bayesian parameter trials and agent diagnostics.
+                {isDemoMode
+                  ? 'Viewing simulated study trajectory from local Demo Mode fixtures.'
+                  : 'Real-time WebSocket telemetry for Bayesian parameter trials and agent diagnostics.'}
               </span>
             </div>
           </div>

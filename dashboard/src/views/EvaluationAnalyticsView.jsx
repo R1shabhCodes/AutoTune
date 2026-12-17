@@ -9,13 +9,16 @@ import {
 } from 'lucide-react';
 import StatusBadge from '../components/common/StatusBadge';
 import EmptyState from '../components/common/EmptyState';
+import LoadingState from '../components/common/LoadingState';
 import TrialDetailDrawer from '../components/history/TrialDetailDrawer';
 
 export default function EvaluationAnalyticsView({
   iterations = [],
   holdoutScore = null,
   bestConfig = null,
-  onDownloadReport = null
+  onDownloadReport = null,
+  isDemoMode = false,
+  loading = false
 }) {
   const [statusFilter, setStatusFilter] = useState('all'); // 'all' | 'accepted' | 'rejected' | 'baseline'
   const [selectedTrial, setSelectedTrial] = useState(null);
@@ -24,6 +27,10 @@ export default function EvaluationAnalyticsView({
   const validIterations = useMemo(() => {
     return [...iterations].filter(it => typeof it.iteration_number === 'number');
   }, [iterations]);
+
+  if (loading && validIterations.length === 0) {
+    return <LoadingState message="Loading live evaluation telemetry and benchmark history..." />;
+  }
 
   // Aggregate telemetry calculation
   const stats = useMemo(() => {
@@ -137,7 +144,9 @@ export default function EvaluationAnalyticsView({
             <h1 className="page-title">Evaluation analytics and benchmarks</h1>
           </div>
           <p className="page-subtitle">
-            Historical evaluation performance, deterministic term pass rates, holdout anti-overfitting benchmarks, and execution timing metrics.
+            {isDemoMode
+              ? 'Simulated evaluation telemetry, deterministic term pass rates, and sample benchmark charts (Demo Mode).'
+              : 'Historical evaluation performance, deterministic term pass rates, holdout anti-overfitting benchmarks, and execution timing metrics.'}
           </p>
         </div>
 

@@ -31,7 +31,8 @@ export default function OverviewView({
   loading, 
   error, 
   onRefresh,
-  onNavigate
+  onNavigate,
+  isDemoMode = false
 }) {
   if (loading) {
     return <LoadingState message="Fetching live experiment summaries and telemetry..." />;
@@ -114,7 +115,9 @@ export default function OverviewView({
             Platform overview
           </h1>
           <p style={{ fontSize: 'var(--text-sm)', color: 'var(--color-muted)', margin: '4px 0 0 0', maxWidth: '65ch' }}>
-            System-wide optimization benchmarks, model health telemetry, and trial progression.
+            {isDemoMode
+              ? 'Simulated optimization benchmarks and sample trial progression (Demo Mode fixtures).'
+              : 'System-wide optimization benchmarks, model health telemetry, and trial progression.'}
           </p>
         </div>
         {onRefresh && (

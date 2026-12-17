@@ -5,6 +5,7 @@ import {
 } from 'lucide-react';
 import StatusBadge from '../components/common/StatusBadge';
 import EmptyState from '../components/common/EmptyState';
+import LoadingState from '../components/common/LoadingState';
 import ConfigurationDiff from '../components/promotion/ConfigurationDiff';
 import { api } from '../api/client';
 
@@ -12,7 +13,10 @@ export default function PromotionsView({
   bestConfig = null,
   holdoutScore = null,
   adapters = [],
-  onRefresh = null
+  iterations = [],
+  onRefresh = null,
+  isDemoMode = false,
+  loading = false
 }) {
   const [selectedAdapterId, setSelectedAdapterId] = useState('default');
   const [evaluating, setEvaluating] = useState(false);
@@ -32,8 +36,48 @@ export default function PromotionsView({
   const baselineConfig = bestConfig?.baseline_config || bestConfig?.config || {};
   const candidateConfig = bestConfig?.candidate_config || bestConfig?.config || {};
 
+  // Derive genuine baseline metrics from actual baseline trial telemetry (never fabricate)
+  const baselineMetrics = React.useMemo(() => {
+    if (bestConfig?.baseline_metrics) return bestConfig.baseline_metrics;
+    if (!Array.isArray(iterations) || iterations.length === 0) return null;
+
+    const targetExpId = bestConfig?.experiment_id;
+    const scopeTrials = targetExpId
+      ? iterations.filter(it => it.experiment_id === targetExpId)
+      : iterations;
+    const sorted = [...scopeTrials].sort((a, b) => (a.iteration_number ?? 0) - (b.iteration_number ?? 0));
+    const baseTrial =
+      sorted.find(it => it.proposal_status === 'baseline' || it.param === '[Baseline]') ||
+      sorted.find(it => it.iteration_number === 0 || it.param === 'None');
+
+    if (!baseTrial) return null;
+    const score = typeof baseTrial.new_score === 'number' ? baseTrial.new_score : null;
+    const composite_score = typeof baseTrial.composite_score === 'number' ? baseTrial.composite_score : null;
+    const avg_latency_ms = typeof baseTrial.avg_latency_ms === 'number' && baseTrial.avg_latency_ms > 0
+      ? baseTrial.avg_latency_ms
+      : null;
+
+    if (score === null && composite_score === null && avg_latency_ms === null) return null;
+    return { score, composite_score, avg_latency_ms };
+  }, [bestConfig, iterations]);
+
+  const candidateMetrics = React.useMemo(() => {
+    if (!bestConfig) return null;
+    return {
+      score: typeof bestConfig.score === 'number' ? bestConfig.score : null,
+      composite_score: typeof bestConfig.composite_score === 'number' ? bestConfig.composite_score : null,
+      avg_latency_ms: typeof bestConfig.avg_latency_ms === 'number' && bestConfig.avg_latency_ms > 0
+        ? bestConfig.avg_latency_ms
+        : null
+    };
+  }, [bestConfig]);
+
   const hasChampion = bestConfig && bestConfig.iteration_number !== undefined && bestConfig.iteration_number !== null;
   const isIdentical = JSON.stringify(baselineConfig) === JSON.stringify(candidateConfig);
+
+  if (loading && !bestConfig) {
+    return <LoadingState message="Loading live configuration differential and promotion gates..." />;
+  }
 
   // Run Holdout Gate Evaluation
   const handleEvaluate = async () => {
@@ -61,6 +105,10 @@ export default function PromotionsView({
 
   // Run Explicit Promotion
   const handlePromote = async () => {
+    if (isDemoMode) {
+      setPromoteError('Production promotion mutations are disabled in Demo Mode.');
+      return;
+    }
     if (!confirmChecked || promoting) return;
 
     setPromoting(true);
@@ -213,8 +261,8 @@ export default function PromotionsView({
       <ConfigurationDiff
         baselineConfig={baselineConfig}
         candidateConfig={candidateConfig}
-        baselineMetrics={bestConfig ? { composite_score: bestConfig.score || 0.7, score: bestConfig.score || 0.7, avg_latency_ms: bestConfig.avg_latency_ms || 320 } : null}
-        candidateMetrics={bestConfig ? { composite_score: bestConfig.composite_score || bestConfig.score || 0.7, score: bestConfig.score || 0.7, avg_latency_ms: bestConfig.avg_latency_ms || 320 } : null}
+        baselineMetrics={baselineMetrics}
+        candidateMetrics={candidateMetrics}
         title="Active vs Champion configuration differential"
       />
 
@@ -368,16 +416,25 @@ export default function PromotionsView({
             )}
 
             {/* Confirmation checkbox */}
+            {isDemoMode && (
+              <div className="app-limitation-notice" role="note">
+                <Lock size={14} style={{ flexShrink: 0 }} />
+                <span>
+                  <strong>Demo Mode mutation guard:</strong> Applying configuration changes to production adapters is disabled in Demo Mode. You can inspect parameter diffs and preview the simulated holdout gate on the left.
+                </span>
+              </div>
+            )}
+
             <div>
               <label
                 className="promo-confirm-checkbox-label"
-                style={{ opacity: (isObserveMode || promoting || isIdentical) ? 0.6 : 1, cursor: (isObserveMode || promoting || isIdentical) ? 'not-allowed' : 'pointer' }}
+                style={{ opacity: (isObserveMode || promoting || isIdentical || isDemoMode) ? 0.6 : 1, cursor: (isObserveMode || promoting || isIdentical || isDemoMode) ? 'not-allowed' : 'pointer' }}
               >
                 <input
                   type="checkbox"
                   checked={confirmChecked}
                   onChange={e => setConfirmChecked(e.target.checked)}
-                  disabled={isObserveMode || promoting || isIdentical}
+                  disabled={isObserveMode || promoting || isIdentical || isDemoMode}
                 />
                 <span>
                   I confirm that I have reviewed the parameter differential and authorize applying these values to the active production adapter.
@@ -400,8 +457,9 @@ export default function PromotionsView({
                 type="button"
                 className="promo-promote-btn"
                 onClick={handlePromote}
-                disabled={!confirmChecked || promoting || isObserveMode || isIdentical}
+                disabled={!confirmChecked || promoting || isObserveMode || isIdentical || isDemoMode}
                 style={{ whiteSpace: 'nowrap' }}
+                title={isDemoMode ? 'Disabled in Demo Mode' : undefined}
               >
                 {promoting ? (
                   <>

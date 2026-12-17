@@ -1,0 +1,6 @@
+import{c as a,j as e}from"./index-CreEh2Na.js";/**
+ * @license lucide-react v0.395.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */const n=a("Inbox",[["polyline",{points:"22 12 16 12 14 15 10 15 8 12 2 12",key:"o97t9d"}],["path",{d:"M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z",key:"oot6mr"}]]);function c({title:r="No records found",description:t="There are no active records or trials for this view.",icon:s=n,action:o=null}){return e.jsxs("div",{style:{display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",padding:"var(--space-xl) var(--space-md)",color:"var(--color-muted)",textAlign:"center"},children:[e.jsx(s,{size:28,style:{opacity:.5,marginBottom:"var(--space-xs)",color:"var(--color-muted)"}}),e.jsx("span",{style:{fontSize:"var(--text-sm)",fontWeight:500,color:"var(--color-ink)"},children:r}),e.jsx("span",{style:{fontSize:"var(--text-xs)",marginTop:"var(--space-2xs)",maxWidth:"320px",color:"var(--color-muted)"},children:t}),o&&e.jsx("div",{style:{marginTop:"var(--space-sm)"},children:o})]})}export{c as E};
